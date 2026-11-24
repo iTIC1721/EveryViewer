@@ -91,6 +91,8 @@ app/src/main/java/com/tabpdf/
                          그릴 때 고른다. HTML·epub은 다크 모드 CSS의 색만(HtmlStyle의 dark 값), 텍스트·마크다운은 앱이 정한 색
   doc/html/              HTML: jsoup으로 DOM → CSS 적용(Css: 선택자·@media, HtmlStyle: 계산된 스타일·기본 스타일 시트)
                          → 오피스 공통 모델(HtmlReader: 문단·목록·표·상자 Box) → OfficeLayout.flow(고정 폭, 페이지 간격 없음).
+                         페이지 안의 SVG: SvgPicture가 페이지 CSS를 요소마다 먼저 적용한 독립 SVG(밝은·어두운 화면 둘)를 만들고,
+                         그림처럼 격리 프로세스에서 AndroidSVG로 그린다(doc/SvgPictures)
                          epub: EpubDocument(spine 순서로 장마다 HtmlDocument.render, 첫 장 뒤는 백그라운드 조판 — progress)
   pdf/                   PdfRenderer 래퍼 (렌더링 스레드 안전 처리), 암호(PdfPasswords: 메모리에만).
                          PDFium을 쓰는 일은 모두 PdfEngine에 모으고 격리 프로세스(RenderService, isolatedProcess)에서 돌린다:

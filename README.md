@@ -57,7 +57,7 @@ PDF의 검색·선택·링크와 글 형광펜은 Android 15 이상, 또는 시�
 | PDF | pdf | Android 기본 렌더러. 암호 PDF는 열 때 암호를 묻고, 암호는 저장하지 않음 (Android 12~14 시스템 업데이트 또는 15 이상) |
 | 텍스트 | txt, log, csv, json, xml, 소스 코드 등 | 인코딩 자동 판별(UTF-8, EUC-KR/CP949 등). 큰 파일도 앞부분부터 바로 표시 |
 | 마크다운 | md, markdown | 렌더링한 모습으로만 표시(표, 체크박스, 코드 블록, 링크) |
-| HTML | html, htm, xhtml | 태그 모양과 간단한 CSS(색, 글자, 여백, 테두리, 표). 스크립트는 실행하지 않고 인터넷에서 아무것도 받지 않음 |
+| HTML | html, htm, xhtml | 태그 모양과 간단한 CSS(색, 글자, 여백, 테두리, 표), 페이지 안에 넣은 SVG 그림(차트·도식). 스크립트는 실행하지 않고 인터넷에서 아무것도 받지 않음 |
 | 전자책 | epub | 장을 읽는 순서대로 이어서 표시, 책의 CSS와 그림 반영. DRM이 걸린 책은 열 수 없음 |
 | 이미지 | jpg, png, webp, gif, bmp, heic | 사진의 회전 정보 반영 |
 | Word | docx | 문단·글자 모양, 표(병합, 테두리, 음영), 그림, 머리글·바닥글 |
@@ -98,6 +98,7 @@ Windows에서는 `gradlew.bat`을 씁니다.
 | 마크다운 | [commonmark-java](https://github.com/commonmark/commonmark-java)와 GFM 확장 |
 | HTML | [jsoup](https://jsoup.org/)으로 해석, CSS 적용과 조판은 직접 (docx와 같은 조판) |
 | hwp | [hwplib](https://github.com/neolord0/hwplib)로 읽은 뒤 hwpx와 같은 모델·조판 |
+| HTML 안의 SVG | 페이지 CSS를 앱이 먼저 적용한 뒤 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)로 그림 (격리 프로세스) |
 | 인코딩 판별 | [juniversalchardet](https://github.com/albfernandez/juniversalchardet) |
 | docx·hwpx·pptx·xlsx | 직접 해석 (zip, XmlPullParser) → 문서·슬라이드 모델 → 용지·슬라이드 단위 조판 |
 | 저장 | Room |
@@ -131,7 +132,7 @@ Apache License 2.0. 전문은 [LICENSE](LICENSE)에 있습니다.
 
 함께 쓰는 라이브러리와 글꼴의 라이선스:
 
-- Apache-2.0: Kotlin, kotlinx.coroutines, AndroidX(Jetpack Compose, Room, Ink 등), [hwplib](https://github.com/neolord0/hwplib)
+- Apache-2.0: Kotlin, kotlinx.coroutines, AndroidX(Jetpack Compose, Room, Ink 등), [hwplib](https://github.com/neolord0/hwplib), [AndroidSVG](https://github.com/BigBadaboom/androidsvg)
 - MIT: [jsoup](https://jsoup.org/)
 - BSD 2-Clause: [commonmark-java](https://github.com/commonmark/commonmark-java)
 - MPL 1.1: [juniversalchardet](https://github.com/albfernandez/juniversalchardet)
