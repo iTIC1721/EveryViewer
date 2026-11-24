@@ -14,6 +14,7 @@ import android.os.ParcelFileDescriptor
 import android.os.SharedMemory
 import android.system.OsConstants
 import androidx.annotation.RequiresApi
+import com.tabpdf.doc.SvgPictures
 import com.tabpdf.pdf.RenderProcess.writeBoxes
 
 /**
@@ -109,11 +110,22 @@ class RenderService : Service() {
                 } finally {
                     SharedMemory.unmap(buffer)
                 }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+                if (SvgPictures.isSvg(bytes)) svg(bytes, options) else BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
             }
         }
         RenderProcess.FROM_FILE -> data.readFileDescriptor()?.use { BitmapFactory.decodeFileDescriptor(it.fileDescriptor, null, options) }
         else -> null
+    }
+
+    /** An SVG picture the app made ([SvgPictures]), answered as [BitmapFactory] would. */
+    private fun svg(bytes: ByteArray, options: BitmapFactory.Options): Bitmap? {
+        if (options.inJustDecodeBounds) {
+            val size = SvgPictures.size(bytes)
+            options.outWidth = size?.width ?: -1
+            options.outHeight = size?.height ?: -1
+            return null
+        }
+        return SvgPictures.render(bytes, options.inSampleSize.coerceAtLeast(1))
     }
 
     private fun pictureSize(data: Parcel, reply: Parcel) {

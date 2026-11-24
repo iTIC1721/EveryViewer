@@ -1,6 +1,7 @@
 package com.tabpdf.doc.office
 
 import com.tabpdf.doc.Pictures
+import com.tabpdf.doc.SvgPictures
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
@@ -329,7 +330,7 @@ class OfficeLayout private constructor(private val unit: Float) {
                     text.append('￼')
                     val scale = minOf(1f, width / (run.width * unit))
                     text.setSpan(
-                        PictureSpan(run.bytes, run.width * unit * scale, run.height * unit * scale),
+                        PictureSpan(run.bytes, run.width * unit * scale, run.height * unit * scale, run.dark),
                         start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
                     )
                 }
@@ -474,7 +475,7 @@ class OfficeLayout private constructor(private val unit: Float) {
                 Align.Left, Align.Justify -> 0f
                 null -> f.x * unit
             }
-            FloatingPicture(PictureSpan(picture.bytes, w, h), RectF(x - left, f.y * unit, x - left + w, f.y * unit + h), f.behind)
+            FloatingPicture(PictureSpan(picture.bytes, w, h, picture.dark), RectF(x - left, f.y * unit, x - left + w, f.y * unit + h), f.behind)
         }
     }
 
@@ -811,16 +812,26 @@ private const val UNKNOWN_DESCENT = 336
  * kept in a cache shared by all documents, so a book with hundreds of pictures holds only the
  * ones being shown.
  */
-private class PictureSpan(private val bytes: ByteArray?, private val width: Float, private val height: Float) : ReplacementSpan() {
+private class PictureSpan(
+    private val bytes: ByteArray?,
+    private val width: Float,
+    private val height: Float,
+    private val dark: ByteArray? = null,
+) : ReplacementSpan() {
+    /** The two looks' pictures are cached apart. */
+    private val darkKey = Any()
+
     private fun bitmap(): Bitmap? {
-        val data = bytes?.takeIf { FileFormats.isImage(it) } ?: return null
-        cache.get(this)?.let { return it }
+        val useDark = dark != null && DocLook.isDark
+        val data = (if (useDark) dark else bytes)?.takeIf { FileFormats.isImage(it) || SvgPictures.isSvg(it) } ?: return null
+        val key: Any = if (useDark) darkKey else this
+        cache.get(key)?.let { return it }
         return try {
             val size = Pictures.size(data) ?: return null
             var sample = 1
             while (size.width / (sample * 2) >= width * 3 ||
                 size.width.toLong() * size.height / (sample.toLong() * sample) > MAX_PIXELS) sample *= 2
-            Pictures.decode(data, size, sample)?.also { cache.put(this, it) }
+            Pictures.decode(data, size, sample)?.also { cache.put(key, it) }
         } catch (_: Exception) {
             null
         } catch (_: OutOfMemoryError) {
@@ -830,8 +841,8 @@ private class PictureSpan(private val bytes: ByteArray?, private val width: Floa
 
     private companion object {
         const val MAX_PIXELS = 8_000_000L
-        val cache = object : android.util.LruCache<PictureSpan, Bitmap>(48 * 1024 * 1024) {
-            override fun sizeOf(key: PictureSpan, value: Bitmap) = value.byteCount
+        val cache = object : android.util.LruCache<Any, Bitmap>(48 * 1024 * 1024) {
+            override fun sizeOf(key: Any, value: Bitmap) = value.byteCount
         }
     }
 

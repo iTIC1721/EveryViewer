@@ -36,7 +36,10 @@ object Pictures {
 
     /** [bytes]' picture size as stored, or null if it can't be read. */
     fun size(bytes: ByteArray): Size? {
-        if (!FileFormats.isImage(bytes) || bytes in failed) return null
+        if (bytes in failed) return null
+        // The app's own SVG pictures say their size at the start.
+        if (SvgPictures.isSvg(bytes)) return SvgPictures.size(bytes)
+        if (!FileFormats.isImage(bytes)) return null
         if (!isolated(bytes)) {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
@@ -47,8 +50,8 @@ object Pictures {
 
     /** [bytes]' picture, of [size] ([Pictures.size]), decoded at 1/[sample]; null if it can't be. */
     fun decode(bytes: ByteArray, size: Size, sample: Int): Bitmap? {
-        if (!FileFormats.isImage(bytes) || bytes in failed) return null
-        if (!isolated(bytes)) return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+        if (!(FileFormats.isImage(bytes) || SvgPictures.isSvg(bytes)) || bytes in failed) return null
+        if (!isolated(bytes)) return if (SvgPictures.isSvg(bytes)) SvgPictures.render(bytes, sample) else BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
         return remotely(bytes) { RenderProcess.picture(it, RenderProcess.Source.Bytes(bytes), size, sample) }
     }
 

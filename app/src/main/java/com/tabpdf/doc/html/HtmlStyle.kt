@@ -313,6 +313,25 @@ class StyleResolver(private val author: Stylesheet) {
         return result
     }
 
+    /**
+     * The page's CSS for an element inside an inline SVG ([SvgPicture]), in the usual look or the
+     * [dark] one: custom properties it sets on top of [vars] (the parent's), and its other
+     * properties with custom properties put in. Later ones win, as in [compute].
+     */
+    fun svgDeclarations(e: Element, vars: Map<String, String>, dark: Boolean): Pair<Map<String, String>, Map<String, String>> {
+        val inline = e.attr("style").takeIf { it.isNotBlank() }?.let { Stylesheet.parseDeclarations(it) } ?: emptyList()
+        val declarations = author.declarationsFor(e, inline, steps, dark = dark)
+        val own = LinkedHashMap<String, String>()
+        for (d in declarations) if (d.property.startsWith("--")) own[d.property] = d.value
+        val all = if (own.isEmpty()) vars else vars + own
+        val values = LinkedHashMap<String, String>()
+        for (d in declarations) if (!d.property.startsWith("--")) values[d.property.lowercase()] = substitute(d.value, all, 0)
+        return all to values
+    }
+
+    /** [value] with custom properties from [vars] put in. */
+    fun substitute(value: String, vars: Map<String, String>): String = substitute(value, vars, 0)
+
     /** `var(--name, fallback)` replaced by the custom property's value. */
     private fun substitute(value: String, vars: Map<String, String>, depth: Int): String {
         val start = value.indexOf("var(")

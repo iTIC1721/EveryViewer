@@ -51,6 +51,7 @@ private val LIBRARIES = listOf(
     Library("AndroidX (Jetpack Compose, Room, Ink 등)", "Apache License 2.0", "licenses/apache-2.0.txt"),
     Library("Kotlin, kotlinx.coroutines", "Apache License 2.0", "licenses/apache-2.0.txt"),
     Library("hwplib", "Apache License 2.0", "licenses/apache-2.0.txt"),
+    Library("AndroidSVG", "Apache License 2.0", "licenses/apache-2.0.txt"),
     Library("jsoup", "MIT License", "licenses/jsoup-mit.txt"),
     Library("commonmark-java", "BSD 2-Clause License", "licenses/commonmark-bsd-2.txt"),
     Library("Pretendard", "SIL Open Font License 1.1", "licenses/pretendard-ofl.txt"),

@@ -56,6 +56,10 @@ class HtmlReader private constructor(
         /** Images inside the file larger than this are not read (a few MB each in a big saved page is normal). */
         private const val MAX_IMAGE_BYTES = 16 * 1024 * 1024
 
+        /** How much finer than its size on the page an SVG is drawn, and the most pixels it gets. */
+        private const val DETAIL = 4f
+        private const val SVG_PIXELS = 6_000_000f
+
         /**
          * [resources] gives the files the page refers to (style sheets, pictures) where they can be
          * reached; [margin] is room kept at the sides of the page, in pixels.
@@ -382,7 +386,8 @@ class HtmlReader private constructor(
         when (e.normalName()) {
             "br" -> return inline.lineBreak(s)
             "img" -> return image(e, s, inline, state)
-            "svg", "video", "iframe", "canvas", "object", "embed", "math" -> return placeholder(e, s, inline)
+            "svg" -> return if (svg(e, s, ctx, inline)) Unit else placeholder(e, s, inline)
+            "video", "iframe", "canvas", "object", "embed", "math" -> return placeholder(e, s, inline)
             "input" -> return input(e, s, inline, state)
             "wbr" -> return
         }
@@ -461,6 +466,44 @@ class HtmlReader private constructor(
             }
         }
         inline.add(Run.Picture(bytes, (width ?: 100f) * PT, (height ?: 100f) * PT))
+    }
+
+    /**
+     * An SVG drawn in the page, as a picture ([SvgPicture]) at its size on the page: CSS or
+     * attribute width (a percentage of the column), height likewise or from the `viewBox`'s shape.
+     * False if it has no size to draw at, or is too large; it is left to [placeholder] then.
+     */
+    private fun svg(e: Element, s: Style, ctx: Ctx, inline: Inline): Boolean {
+        // An SVG holding just a picture (e-book covers) is drawn as that picture.
+        if (resources != null && e.select("image, img").size == 1 && e.select("path, rect, circle, ellipse, line, polyline, polygon, text").isEmpty()) return false
+        val base = ctx.width - ctx.left - ctx.right
+        val box = e.attr("viewBox").trim().split(Regex("[\\s,]+")).mapNotNull { it.toFiniteFloatOrNull() }
+            .takeIf { it.size == 4 && it[2] > 0f && it[3] > 0f }
+        fun length(css: Len?, attribute: String): Float? =
+            css?.takeIf { !it.auto }?.resolve(base)?.takeIf { it > 0f }
+                ?: attribute.trim().let { a -> if (a.endsWith("%")) a.dropLast(1).toFiniteFloatOrNull()?.let { it * base / 100f } else pixels(a) }
+        var width = length(s.width, e.attr("width"))
+        var height = length(s.height, e.attr("height"))
+        when {
+            width != null && height != null -> Unit
+            box != null && width != null -> height = width * box[3] / box[2]
+            box != null && height != null -> width = height * box[2] / box[3]
+            // As browsers do: as wide as it can be, shaped like its view box.
+            box != null -> { width = base; height = base * box[3] / box[2] }
+            else -> return false
+        }
+        if (width == null || height == null || width < 1f || height < 1f) return false
+        width = minOf(width, base.coerceAtLeast(1f))
+        if (box == null) height = minOf(height, 10_000f)
+        val viewBox = box?.joinToString(" ") ?: "0 0 ${length(null, e.attr("width")) ?: width} ${length(null, e.attr("height")) ?: height}"
+        // Drawn with detail for zooming in, within a picture's pixels.
+        val detail = minOf(DETAIL, kotlin.math.sqrt(SVG_PIXELS / (width * height)))
+        val w = (width * detail).toInt().coerceAtLeast(1)
+        val h = (height * detail).toInt().coerceAtLeast(1)
+        val light = SvgPicture.build(e, s, resolver, dark = false, w, h, viewBox) ?: return false
+        val dark = if (resolver.dual) SvgPicture.build(e, s, resolver, dark = true, w, h, viewBox)?.takeIf { !it.contentEquals(light) } else null
+        inline.add(Run.Picture(light, width * PT, height * PT, dark = dark))
+        return true
     }
 
     /** Embedded content this viewer can't draw: an empty box of its size, if it has one. */

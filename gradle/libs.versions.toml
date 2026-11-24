@@ -15,6 +15,7 @@ commonmark = "0.24.0"
 ink = "1.0.0"
 jsoup = "1.23.2"
 hwplib = "1.1.11"
+androidsvg = "1.4"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -39,6 +40,7 @@ commonmark-ext-task-list-items = { group = "org.commonmark", name = "commonmark-
 commonmark-ext-autolink = { group = "org.commonmark", name = "commonmark-ext-autolink", version.ref = "commonmark" }
 hwplib = { group = "kr.dogfoot", name = "hwplib", version.ref = "hwplib" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+androidsvg = { group = "com.caverock", name = "androidsvg-aar", version.ref = "androidsvg" }
 androidx-ink-authoring = { group = "androidx.ink", name = "ink-authoring", version.ref = "ink" }
 androidx-ink-brush = { group = "androidx.ink", name = "ink-brush", version.ref = "ink" }
 androidx-ink-geometry = { group = "androidx.ink", name = "ink-geometry", version.ref = "ink" }

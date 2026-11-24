@@ -80,6 +80,7 @@ dependencies {
     implementation(libs.commonmark.ext.autolink)
     implementation(libs.jsoup)
     implementation(libs.hwplib)
+    implementation(libs.androidsvg)
     implementation(libs.androidx.ink.authoring)
     implementation(libs.androidx.ink.brush)
     implementation(libs.androidx.ink.geometry)
