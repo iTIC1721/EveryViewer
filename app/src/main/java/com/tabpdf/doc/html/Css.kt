@@ -29,6 +29,8 @@ private class Compound(
     val firstChild: Boolean,
     val lastChild: Boolean,
     val root: Boolean,
+    /** `:not(…)`: the element matches none of these. */
+    val not: List<Compound> = emptyList(),
 ) {
     fun matches(e: Element): Boolean {
         if (tag != null && tag != e.normalName()) return false
@@ -41,13 +43,15 @@ private class Compound(
         if (firstChild && e.previousElementSibling() != null) return false
         if (lastChild && e.nextElementSibling() != null) return false
         if (root && e.parent()?.parent() != null) return false
+        if (not.any { it.matches(e) }) return false
         return true
     }
 
     val specificity: Int
         get() = (if (id != null) 10_000 else 0) +
             (classes.size + attributes.size + (if (firstChild) 1 else 0) + (if (lastChild) 1 else 0) + (if (root) 1 else 0)) * 100 +
-            (if (tag != null) 1 else 0)
+            (if (tag != null) 1 else 0) +
+            (not.maxOfOrNull { it.specificity } ?: 0)
 }
 
 private class AttributeTest(val name: String, val op: String?, val value: String) {
@@ -375,6 +379,7 @@ class Stylesheet {
             var first = false
             var last = false
             var root = false
+            val not = mutableListOf<Compound>()
             fun ident(): String {
                 val start = i
                 while (i < text.length && (text[i].isLetterOrDigit() || text[i] == '-' || text[i] == '_' || text[i] == '\\' || text[i].code > 127)) {
@@ -407,6 +412,18 @@ class Stylesheet {
                             "only-child" -> { first = true; last = true }
                             "root" -> root = true
                             "link", "any-link" -> attributes += AttributeTest("href", null, "")
+                            // `:not(a, .b)` with simple selectors inside, as dark-mode switches use
+                            // (`:root:not([data-theme="light"])`); one it can't read drops the rule.
+                            "not" -> {
+                                if (i >= text.length || text[i] != '(') return null
+                                val close = closingParen(text, i) ?: return null
+                                for (arg in splitArgs(text.substring(i + 1, close))) {
+                                    val (inner, end) = parseCompound(arg, 0) ?: return null
+                                    if (end != arg.length || inner.not.isNotEmpty()) return null
+                                    not += inner
+                                }
+                                i = close + 1
+                            }
                             else -> return null // states and functions: never matched statically
                         }
                     }
@@ -415,7 +432,40 @@ class Stylesheet {
                 }
             }
             if (i == from) return null
-            return Compound(tag, id, classes, attributes, first, last, root) to i
+            return Compound(tag, id, classes, attributes, first, last, root, not) to i
+        }
+
+        /** Where the bracket opened at [open] closes, skipping quoted text; null if it doesn't. */
+        private fun closingParen(text: String, open: Int): Int? {
+            var depth = 0
+            var quote: Char? = null
+            for (j in open until text.length) {
+                val c = text[j]
+                when {
+                    quote != null -> if (c == quote) quote = null
+                    c == '"' || c == '\'' -> quote = c
+                    c == '(' -> depth++
+                    c == ')' -> if (--depth == 0) return j
+                }
+            }
+            return null
+        }
+
+        /** The comma-separated selectors of a `:not(…)`, trimmed; commas in quotes stay. */
+        private fun splitArgs(inside: String): List<String> {
+            val args = mutableListOf<String>()
+            var quote: Char? = null
+            var start = 0
+            for (j in inside.indices) {
+                val c = inside[j]
+                when {
+                    quote != null -> if (c == quote) quote = null
+                    c == '"' || c == '\'' -> quote = c
+                    c == ',' -> { args += inside.substring(start, j).trim(); start = j + 1 }
+                }
+            }
+            args += inside.substring(start).trim()
+            return args
         }
     }
 }

@@ -58,6 +58,31 @@ class DarkLookTest {
     }
 
     @Test
+    fun darkRulesBehindAThemeSwitchAreRead() = runBlocking {
+        // Pages with a light/dark switch keep their dark rules off when the switch says light:
+        // `:root:not([data-theme="light"])` (the whole rule used to be dropped).
+        val doc = HtmlDocument.render("""<style>
+            :root{--bg:#ffffff}
+            @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101010}}
+            :root[data-theme="dark"]{--bg:#202020}
+            body{background:var(--bg);margin:0}
+            p:not(.a, [hidden]){color:#123456}
+            </style><body><p>글</p></body>""")
+        assertTrue(doc.hasDarkLook)
+        assertEquals(0xFFFFFFFF.toInt(), doc.page(0, dark = false).ground())
+        assertEquals(0xFF101010.toInt(), doc.page(0, dark = true).ground())
+        doc.close()
+        // Switched to light by the page itself: no dark look there.
+        val light = HtmlDocument.render("""<html data-theme="light"><style>
+            :root{--bg:#ffffff}
+            @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101010}}
+            body{background:var(--bg);margin:0}
+            </style><body><p>글</p></body></html>""")
+        assertEquals(0xFFFFFFFF.toInt(), light.page(0, dark = true).ground())
+        light.close()
+    }
+
+    @Test
     fun backgroundGivenByACustomPropertyIsDrawn() = runBlocking {
         // `background: var(--x)` is read once the property is put in (it used to be dropped).
         val doc = HtmlDocument.render("""<style>:root{--x:#ff0000} div{background:var(--x);padding:40px}</style><body style="margin:0"><div>글</div></body>""")
