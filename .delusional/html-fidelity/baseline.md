@@ -121,3 +121,7 @@ REFERENCE FAILED (left out): web-bbc-article: java.lang.OutOfMemoryError: Failed
 REFERENCE FAILED (left out): web-daum-news: java.lang.OutOfMemoryError: Failed to allocate a 67028736 byte allocation with 25165824 free bytes a
 files 97  word(macro) 0.1896  link 0/6800 = 0.0000  mae 0.0880  ssim 0.5033
 ```
+
+## 기존 계측 테스트 (Android 15 에뮬레이터, 기준 코드)
+
+173개 중 실패 0, 건너뜀 1(`RenderDump.renderAll`, 입력이 있을 때만 도는 덤프용). 기준 실패 목록: 없음.
