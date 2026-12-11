@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import com.tabpdf.doc.html.EpubDocument
 import com.tabpdf.doc.html.HtmlDocument
+import com.tabpdf.doc.html.HtmlLayouts
+import com.tabpdf.doc.html.WebDocument
 import com.tabpdf.doc.office.OfficeDocuments
 import com.tabpdf.pdf.PdfDocument
 import java.io.IOException
@@ -59,7 +61,7 @@ object Documents {
                 TextDocument.open(context, uri, name, notice = "파일 크기가 커서 서식 없이 원문으로 표시합니다.")
             }
             FileFormat.Html -> try {
-                HtmlDocument.open(context, uri)
+                if (HtmlLayouts.usesOldLayout(context, uri)) HtmlDocument.open(context, uri) else openWeb(context, uri)
             } catch (e: DocumentOpenException) {
                 if (e.reason != DocumentOpenException.Reason.TooLarge) throw e
                 TextDocument.open(context, uri, name, notice = "파일 크기가 커서 서식 없이 원문으로 표시합니다.")
@@ -72,4 +74,15 @@ object Documents {
                 openAs(context, uri, name, it)
             }
         }
+
+    /** By the WebView; where there is none to use, or the page can't be loaded in it, the app's own way. */
+    private suspend fun openWeb(context: Context, uri: Uri): Document = try {
+        WebDocument.open(context, uri)
+    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+        throw e
+    } catch (e: IOException) {
+        if (e is java.io.FileNotFoundException) throw e
+        android.util.Log.w("EveryViewer", "HTML laid out without the WebView: ${e.javaClass.simpleName}")
+        HtmlDocument.open(context, uri)
+    }
 }

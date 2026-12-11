@@ -1023,6 +1023,7 @@ private fun DocumentPages(
                     edge = pageEdge,
                     onDrawn = onPageDrawn,
                     dark = shownDark,
+                    settled = !document.provisional || progress.complete,
                     // Pages apart hang it from the top edge; text running on marks the place itself.
                     bookmarkAt = bookmarkedPages[index]?.let { if (document.pageGaps) 0f else it },
                 )
@@ -1222,6 +1223,8 @@ private fun PageImage(
     onDrawn: () -> Unit,
     /** Drawn in the document's dark look (기획서 5.10); handwriting's black and white swap with it. */
     dark: Boolean,
+    /** False while the page may still change ([Document.provisional]): drawn again when it turns true. */
+    settled: Boolean = true,
     /** Where the page's bookmark is (기획서 5.5), a fraction down it: a small ribbon at its right there. */
     bookmarkAt: Float? = null,
 ) {
@@ -1229,7 +1232,7 @@ private fun PageImage(
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     // The look the bitmap was drawn in: a new look is drawn at once, a new zoom after a moment.
     val drawnDark = remember { booleanArrayOf(dark) }
-    LaunchedEffect(renderWidth, dark) {
+    LaunchedEffect(renderWidth, dark, settled) {
         // Keep showing the previous (blurrier) bitmap while a sharper one renders.
         if (bitmap != null && drawnDark[0] == dark) delay(150)
         drawnDark[0] = dark

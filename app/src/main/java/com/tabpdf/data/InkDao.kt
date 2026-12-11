@@ -8,6 +8,10 @@ import androidx.room.Transaction
 
 @Dao
 interface InkDao {
+    /** Tabs with any handwriting, text box or bookmark. */
+    @Query("SELECT tabId FROM ink_strokes UNION SELECT tabId FROM ink_texts UNION SELECT tabId FROM bookmarks")
+    suspend fun markedTabs(): List<String>
+
     @Query("SELECT * FROM ink_strokes WHERE tabId = :tabId ORDER BY page, seq")
     suspend fun strokesOf(tabId: String): List<InkStrokeEntity>
 

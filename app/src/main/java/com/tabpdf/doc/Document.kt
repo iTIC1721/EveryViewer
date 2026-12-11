@@ -99,6 +99,13 @@ interface Document {
      */
     val progress: StateFlow<LayoutProgress>? get() = null
 
+    /**
+     * Pages drawn before [progress] is complete may still change (a web page shown while it is
+     * still loading): they are drawn again once it is, and pictures that are kept (thumbnails,
+     * export) wait for it.
+     */
+    val provisional: Boolean get() = false
+
     /** Opened with a password: nothing of it is kept on disk (thumbnails stay in memory). */
     val locked: Boolean get() = false
 
