@@ -1,6 +1,6 @@
 # <img src="docs/images/icon.png" width="44" alt="" align="top"> EveryViewer
 
-![version](https://img.shields.io/badge/version-1.1.0-blue)
+![version](https://img.shields.io/badge/version-1.2.0-blue)
 ![minSdk](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
@@ -38,7 +38,7 @@ Android용 문서 뷰어입니다. 파일을 브라우저 탭처럼 열어 두�
 - 목차: PDF 북마크, epub 목차, Word·한글 개요, 마크다운·HTML 제목, 슬라이드 제목, Excel 시트 이름을 왼쪽 서랍에서 골라 그 자리로 갑니다.
 - 북마크: 페이지 왼쪽 위 리본 버튼으로 보고 있는 페이지에 북마크를 넣고, 목차 서랍의 북마크 탭에서 골라 갑니다.
 - 어두운 화면: 다크 모드를 정해 둔 HTML·epub과 텍스트·마크다운은 페이지 왼쪽 위 해·달 버튼으로 어둡게 봅니다.
-- 링크: 웹 주소는 브라우저로 열고, PDF 안에서 다른 페이지를 가리키는 링크는 그 페이지로 이동합니다.
+- 링크: 웹 주소는 브라우저로 열고, PDF와 HTML 안에서 같은 문서의 다른 곳을 가리키는 링크는 그 자리로 이동합니다.
 
 PDF의 검색·선택·링크와 글 형광펜은 Android 15 이상, 또는 시스템 업데이트를 받은 Android 12~14에서만 됩니다.
 
@@ -57,7 +57,7 @@ PDF의 검색·선택·링크와 글 형광펜은 Android 15 이상, 또는 시�
 | PDF | pdf | Android 기본 렌더러. 암호 PDF는 열 때 암호를 묻고, 암호는 저장하지 않음 (Android 12~14 시스템 업데이트 또는 15 이상) |
 | 텍스트 | txt, log, csv, json, xml, 소스 코드 등 | 인코딩 자동 판별(UTF-8, EUC-KR/CP949 등). 큰 파일도 앞부분부터 바로 표시 |
 | 마크다운 | md, markdown | 렌더링한 모습으로만 표시(표, 체크박스, 코드 블록, 링크) |
-| HTML | html, htm, xhtml | 태그 모양과 간단한 CSS(색, 글자, 여백, 테두리, 표), 페이지 안에 넣은 SVG 그림(차트·도식). 스크립트는 실행하지 않고 인터넷에서 아무것도 받지 않음 |
+| HTML | html, htm, xhtml | 기기의 WebView로 휴대폰 브라우저와 같은 배치(여러 단, 겹친 상자, 웹 글꼴, SVG, 스크립트가 만든 내용). 인터넷·기기의 다른 파일에는 닿지 않고, 스크립트로 바뀌는 탭·버튼은 열린 순간의 모습으로 보임 |
 | 전자책 | epub | 장을 읽는 순서대로 이어서 표시, 책의 CSS와 그림 반영. DRM이 걸린 책은 열 수 없음 |
 | 이미지 | jpg, png, webp, gif, bmp, heic | 사진의 회전 정보 반영 |
 | Word | docx | 문단·글자 모양, 표(병합, 테두리, 음영), 그림, 머리글·바닥글 |
@@ -65,7 +65,7 @@ PDF의 검색·선택·링크와 글 형광펜은 Android 15 이상, 또는 시�
 | Excel | xlsx, xlsm | 시트마다 쓴 범위를 원래 열 너비·행 높이로. 셀 서식(글꼴, 채우기, 테두리, 맞춤, 줄 바꿈), 숫자·날짜 표시 형식, 병합, 넘치는 글, 링크, 그림 |
 | PowerPoint | pptx | 슬라이드 한 장이 한 페이지. 글상자, 도형, 연결선, 그림, 표, 레이아웃·마스터 |
 
-어떤 형식이든 세로로 이어지는 페이지로 보여 줍니다. 오피스 문서는 원래 용지·슬라이드·시트 크기대로 그리고, HTML과 epub은 휴대폰 폭에 맞춰 이어 그립니다. 브라우저 엔진이나 오피스 라이브러리 없이 앱이 직접 해석합니다(hwp만 hwplib로 읽은 뒤 hwpx와 같은 방식으로 그림). docx는 Word와 같은 자리에서 줄과 쪽이 바뀌도록 맞췄고, 다른 형식은 원본과 조금 다를 수 있습니다. 차트, 수식, SmartArt는 그리지 않고 자리만 표시합니다. 자세한 범위는 [기획서 5.7](docs/기획서.md#57-지원-형식-확장)에 있습니다.
+어떤 형식이든 세로로 이어지는 페이지로 보여 줍니다. 오피스 문서는 원래 용지·슬라이드·시트 크기대로 그리고, HTML과 epub은 휴대폰 폭에 맞춰 이어 그립니다. 오피스 문서는 라이브러리 없이 앱이 직접 해석합니다(hwp만 hwplib로 읽은 뒤 hwpx와 같은 방식으로 그림). HTML은 기기에 있는 WebView(Chrome 엔진)가 조판하고, WebView가 없는 기기에서는 앱이 직접 해석합니다. docx는 Word와 같은 자리에서 줄과 쪽이 바뀌도록 맞췄고, 다른 형식은 원본과 조금 다를 수 있습니다. 차트, 수식, SmartArt는 그리지 않고 자리만 표시합니다. 자세한 범위는 [기획서 5.7](docs/기획서.md#57-지원-형식-확장)에 있습니다.
 
 ## 설치
 
@@ -96,9 +96,9 @@ Windows에서는 `gradlew.bat`을 씁니다.
 | PDF | Android `PdfRenderer`. 권한 없는 격리 프로세스에서 실행 |
 | 필기 | [Jetpack Ink](https://developer.android.com/jetpack/androidx/releases/ink) |
 | 마크다운 | [commonmark-java](https://github.com/commonmark/commonmark-java)와 GFM 확장 |
-| HTML | [jsoup](https://jsoup.org/)으로 해석, CSS 적용과 조판은 직접 (docx와 같은 조판) |
+| HTML | 기기의 WebView로 조판·그림 (androidx.webkit). WebView가 없거나 1.2.0 전에 필기를 넣은 파일은 [jsoup](https://jsoup.org/)으로 해석하고 CSS 적용과 조판은 직접 |
 | hwp | [hwplib](https://github.com/neolord0/hwplib)로 읽은 뒤 hwpx와 같은 모델·조판 |
-| HTML 안의 SVG | 페이지 CSS를 앱이 먼저 적용한 뒤 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)로 그림 (격리 프로세스) |
+| HTML 안의 SVG (직접 해석할 때) | 페이지 CSS를 앱이 먼저 적용한 뒤 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)로 그림 (격리 프로세스) |
 | 인코딩 판별 | [juniversalchardet](https://github.com/albfernandez/juniversalchardet) |
 | docx·hwpx·pptx·xlsx | 직접 해석 (zip, XmlPullParser) → 문서·슬라이드 모델 → 용지·슬라이드 단위 조판 |
 | 저장 | Room |
@@ -110,7 +110,7 @@ Windows에서는 `gradlew.bat`을 씁니다.
 app/src/main/java/com/tabpdf/
   doc/          형식 판별, 텍스트·마크다운·이미지 문서, 조판·페이지 나누기, 썸네일
   doc/office/   docx·hwpx·hwp·pptx·xlsx 해석과 조판
-  doc/html/     HTML 해석, CSS 적용, epub
+  doc/html/     HTML(WebView 조판과 직접 해석), CSS 적용, epub
   pdf/          PdfRenderer 래퍼, PDF·그림 디코딩을 맡는 격리 프로세스
   export/       PDF로 내보내기
   ink/          필기 도구·저장·입력 규칙
