@@ -538,11 +538,16 @@ class WebDocument private constructor(
             val source = Source(uri, charset, "https://p${UUID.randomUUID().toString().replace("-", "").take(16)}.invalid")
             val (loaded, finished) = start(context, source, darkLook = false)
             try {
+                // Shown early only once a first page has loaded and something of it is drawn (some
+                // pages show nothing until their scripts have run: those are shown when loaded).
                 val early = withTimeout(LOAD_TIMEOUT_MS) {
                     var h = 0f
                     while (!finished.isCompleted) {
                         h = runCatching { loaded.evaluate(HEIGHT_JS).toFloat() }.getOrDefault(0f)
-                        if (h >= PAGE_HEIGHT) break
+                        if (h >= PAGE_HEIGHT) {
+                            visualState(loaded)
+                            if (finished.isCompleted || drawsSomething(loaded)) break
+                        }
                         delay(EARLY_POLL_MS)
                     }
                     h.takeIf { !finished.isCompleted && it >= PAGE_HEIGHT }
@@ -650,6 +655,39 @@ class WebDocument private constructor(
             return loaded to finished
         }
 
+        /** Whether the top of the page, drawn small, has anything but white on it. */
+        private suspend fun drawsSomething(loaded: Loaded): Boolean = withContext(Dispatchers.Main) {
+            if (loaded.dead) return@withContext false
+            val w = 60
+            val bitmap = Bitmap.createBitmap(w, (w * PAGE_HEIGHT / WIDTH).roundToInt(), Bitmap.Config.ARGB_8888)
+            try {
+                bitmap.eraseColor(Color.WHITE)
+                val canvas = Canvas(bitmap)
+                canvas.scale(w / loaded.view.width.toFloat(), w / loaded.view.width.toFloat())
+                loaded.view.draw(canvas)
+                val pixels = IntArray(bitmap.width * bitmap.height)
+                bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+                pixels.any { it != Color.WHITE }
+            } finally {
+                bitmap.recycle()
+            }
+        }
+
+        /** Waits (a while at most) until drawing the view shows the page as it is now. */
+        private suspend fun visualState(loaded: Loaded) {
+            withTimeoutOrNull(VISUAL_STATE_TIMEOUT_MS) {
+                withContext(Dispatchers.Main) {
+                    suspendCancellableCoroutine<Unit> { cont ->
+                        loaded.view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+                            override fun onComplete(requestId: Long) {
+                                if (cont.isActive) cont.resume(Unit)
+                            }
+                        })
+                    }
+                }
+            }
+        }
+
         /** Waits for the page to load and settle, then holds it as it is. Throws if it doesn't load. */
         private suspend fun settle(loaded: Loaded, finished: CompletableDeferred<Unit>) {
             try {
@@ -663,17 +701,7 @@ class WebDocument private constructor(
                 loaded.evaluate(FREEZE_JS)
                 loaded.evaluate(UNROLL_JS)
                 // Drawn only once the page as it is now is ready to draw.
-                withTimeoutOrNull(VISUAL_STATE_TIMEOUT_MS) {
-                    withContext(Dispatchers.Main) {
-                        suspendCancellableCoroutine<Unit> { cont ->
-                            loaded.view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
-                                override fun onComplete(requestId: Long) {
-                                    if (cont.isActive) cont.resume(Unit)
-                                }
-                            })
-                        }
-                    }
-                }
+                visualState(loaded)
             } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
                 throw IOException("Page did not load", e)
             }
