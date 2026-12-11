@@ -1,0 +1,21 @@
+# name url  (웹용이 아닌 HTML 문서: 생성기 출력, 한 파일 매뉴얼, 전자책, 템플릿. 결과는 %TEMP%\evtest\html-corpus\docs)
+pandoc-manual https://pandoc.org/MANUAL.html
+rfc9110 https://www.rfc-editor.org/rfc/rfc9110.html
+bash-manual https://www.gnu.org/software/bash/manual/bash.html
+pep8 https://peps.python.org/pep-0008/
+sqlite-select https://www.sqlite.org/lang_select.html
+sphinx-quickstart https://www.sphinx-doc.org/en/master/usage/quickstart.html
+doxygen-mat https://docs.opencv.org/4.x/d3/d63/classcv_1_1Mat.html
+javadoc-string https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html
+rustdoc-vec https://doc.rust-lang.org/std/vec/struct.Vec.html
+bookdown-rmd https://bookdown.org/yihui/rmarkdown/html-document.html
+gutenberg-pride https://www.gutenberg.org/cache/epub/1342/pg1342-images.html
+gutenberg-alice https://www.gutenberg.org/cache/epub/11/pg11-images.html
+invoice-tpl https://raw.githubusercontent.com/sparksuite/simple-html-invoice-template/master/invoice.html
+man-ls https://man7.org/linux/man-pages/man1/ls.1.html
+revealjs https://revealjs.com/
+wiki-fourier https://en.wikipedia.org/wiki/Fourier_transform
+latex-html https://www.latex2html.org/
+mathml-demo https://fred-wang.github.io/MathFonts/mozilla_mathml_test/
+sec-10k https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm
+ecma262-intro https://tc39.es/ecma262/2024/multipage/overview.html

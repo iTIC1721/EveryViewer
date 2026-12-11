@@ -2,6 +2,7 @@
 agp = "9.3.1"
 kotlin = "2.3.10"
 coreKtx = "1.10.1"
+webkit = "1.12.1"
 lifecycle = "2.11.0"
 activityCompose = "1.8.0"
 composeBom = "2026.02.01"
@@ -15,8 +16,10 @@ commonmark = "0.24.0"
 ink = "1.0.0"
 jsoup = "1.23.2"
 hwplib = "1.1.11"
+androidsvg = "1.4"
 
 [libraries]
+androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
@@ -39,6 +42,7 @@ commonmark-ext-task-list-items = { group = "org.commonmark", name = "commonmark-
 commonmark-ext-autolink = { group = "org.commonmark", name = "commonmark-ext-autolink", version.ref = "commonmark" }
 hwplib = { group = "kr.dogfoot", name = "hwplib", version.ref = "hwplib" }
 jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+androidsvg = { group = "com.caverock", name = "androidsvg-aar", version.ref = "androidsvg" }
 androidx-ink-authoring = { group = "androidx.ink", name = "ink-authoring", version.ref = "ink" }
 androidx-ink-brush = { group = "androidx.ink", name = "ink-brush", version.ref = "ink" }
 androidx-ink-geometry = { group = "androidx.ink", name = "ink-geometry", version.ref = "ink" }

@@ -150,8 +150,11 @@ const val SMALL_SCRIPT = 0.7f
 
 sealed interface Run {
     data class Text(val text: String, val style: TextStyle, val link: String? = null) : Run
-    /** A picture in the text, [width] × [height] points; null bytes if it couldn't be read. */
-    class Picture(val bytes: ByteArray?, val width: Float, val height: Float, val floating: Floating? = null) : Run
+    /**
+     * A picture in the text, [width] × [height] points; null bytes if it couldn't be read. [dark]:
+     * the picture in the dark look (기획서 5.10), if it has its own there.
+     */
+    class Picture(val bytes: ByteArray?, val width: Float, val height: Float, val floating: Floating? = null, val dark: ByteArray? = null) : Run
     /** Something this viewer doesn't draw (chart, equation, drawing): an empty box of its size. */
     class Unsupported(val width: Float, val height: Float) : Run
     /** Where Word last ended a page before this, when it saved the file (w:lastRenderedPageBreak). */

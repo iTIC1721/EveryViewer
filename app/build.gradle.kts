@@ -51,6 +51,13 @@ android {
     buildFeatures {
         compose = true
     }
+    // Measuring device of .delusional/html-fidelity, compiled into the test APK only when asked for.
+    if (providers.gradleProperty("htmlBench").isPresent) {
+        sourceSets.getByName("androidTest").kotlin.srcDir("../.delusional/html-fidelity/bench/android")
+        // Open time is measured on the release build.
+        if (providers.gradleProperty("benchRelease").isPresent) testBuildType = "release"
+        providers.gradleProperty("benchTiming").orNull?.let { sourceSets.getByName("androidTest").assets.srcDir(it) }
+    }
 }
 
 ksp {
@@ -79,7 +86,9 @@ dependencies {
     implementation(libs.commonmark.ext.task.list.items)
     implementation(libs.commonmark.ext.autolink)
     implementation(libs.jsoup)
+    implementation(libs.androidx.webkit)
     implementation(libs.hwplib)
+    implementation(libs.androidsvg)
     implementation(libs.androidx.ink.authoring)
     implementation(libs.androidx.ink.brush)
     implementation(libs.androidx.ink.geometry)

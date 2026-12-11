@@ -10,7 +10,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
 class TabPdfApp : Application() {
-    private val database by lazy { AppDatabase.create(this) }
+    val database by lazy { AppDatabase.create(this) }
     val repository by lazy { SessionRepository(database.sessionDao()) }
     val inkDao by lazy { database.inkDao() }
     val settings by lazy { AppSettings(this) }

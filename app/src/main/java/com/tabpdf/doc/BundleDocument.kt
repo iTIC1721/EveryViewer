@@ -159,6 +159,8 @@ class BundleDocument private constructor(
     private val _progress = MutableStateFlow(snapshot())
     override val progress: StateFlow<LayoutProgress> = _progress.asStateFlow()
 
+    override val provisional: Boolean get() = parts.any { it.document?.provisional == true }
+
     init {
         // A file still being laid out (text) holds back the pages after it, never the ones before.
         val growing = parts.mapNotNull { it.document?.progress }

@@ -108,7 +108,8 @@ object Thumbnails {
         try {
             val document = Documents.open(context, tab.uri, tab.name, tab.format)
             try {
-                document.awaitPages(page + 1)
+                // A page that may still change is taken once it can't.
+                if (document.provisional) document.awaitComplete() else document.awaitPages(page + 1)
                 val index = page.coerceIn(0, document.pageCount - 1)
                 val width = minOf(WIDTH_PX.toFloat(), sqrt(MAX_PIXELS / document.pageSizes[index].aspect)).roundToInt().coerceAtLeast(1)
                 val look = if (!document.hasDarkLook) PLAIN else if (dark) DARK else LIGHT
