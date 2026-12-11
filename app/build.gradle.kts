@@ -51,6 +51,10 @@ android {
     buildFeatures {
         compose = true
     }
+    // Measuring device of .delusional/html-fidelity, compiled into the test APK only when asked for.
+    if (providers.gradleProperty("htmlBench").isPresent) {
+        sourceSets.getByName("androidTest").kotlin.srcDir("../.delusional/html-fidelity/bench/android")
+    }
 }
 
 ksp {
