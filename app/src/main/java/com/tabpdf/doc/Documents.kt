@@ -77,12 +77,15 @@ object Documents {
 
     /** By the WebView; where there is none to use, or the page can't be loaded in it, the app's own way. */
     private suspend fun openWeb(context: Context, uri: Uri): Document = try {
-        WebDocument.open(context, uri)
+        WebDocument.open(context, uri).also { HtmlLayouts.openedWithWebView(context, uri) }
     } catch (e: kotlin.coroutines.cancellation.CancellationException) {
         throw e
-    } catch (e: IOException) {
-        if (e is java.io.FileNotFoundException) throw e
+    } catch (e: Exception) {
+        // A page that won't load or answer, or a WebView that isn't there.
+        if (e is java.io.FileNotFoundException || e is SecurityException) throw e
         android.util.Log.w("EveryViewer", "HTML laid out without the WebView: ${e.javaClass.simpleName}")
+        // Handwriting added now belongs to this layout: the file keeps it from then on.
+        HtmlLayouts.fellBack(context, uri)
         HtmlDocument.open(context, uri)
     }
 }

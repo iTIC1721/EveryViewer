@@ -27,13 +27,13 @@ for engine in old web; do
   ( set +e +o pipefail
     while true; do
       app=$(adb -s $DEV shell dumpsys meminfo $PKG 2>/dev/null | grep -m1 "TOTAL PSS" | awk '{print $3}')
-      web=$(adb -s $DEV shell dumpsys meminfo 2>/dev/null | grep -i -m1 "sandboxed_process" | awk '{gsub(/[,K:]/,"",$1); s+=$1} END {print s+0}')
+      web=$(adb -s $DEV shell dumpsys meminfo 2>/dev/null | sed -n '/Total PSS by process/,/Total PSS by OOM/p' | grep "com.google.android.webview:sandboxed_process" | awk '{gsub(/[,K:]/,"",$1); s+=$1} END {print s+0}')
       echo "${app:-0} ${web:-0}" >> "$mem"; sleep 1
     done ) & sampler=$!
   adb -s $DEV shell am instrument -w -e class com.tabpdf.bench.OpenTiming -e mode warm -e engines $engine $RUNNER > /dev/null
   kill $sampler 2>/dev/null || true
 done
-for engine in old web; do for n in $names; do for i in 1 2 3; do
+for engine in old web; do for n in $names; do for i in 1 2 3 4 5; do
   adb -s $DEV shell am force-stop $PKG
   adb -s $DEV shell am instrument -w -e class com.tabpdf.bench.OpenTiming -e mode cold -e engine $engine -e file $n -r $RUNNER >> "$OUT/cold.log"
 done; done; done

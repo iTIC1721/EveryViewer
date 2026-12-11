@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tabpdf.doc.Document
 import com.tabpdf.doc.html.HtmlDocument
+import com.tabpdf.doc.awaitComplete
 import com.tabpdf.doc.html.WebDocument
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -19,7 +20,7 @@ import java.io.File
  * from opening to its first page drawn at a phone's width (1080 px), with the app's own layout
  * ("old", [HtmlDocument]) and the WebView's ("web", [WebDocument]), in the same build.
  * Files: the test APK's assets (bench/timing.sh packs them, -PbenchTiming=<dir>), copied to files/timing-in/.
- * Reports lines "mode engine file ms heapKb" as instrumentation status "timing" (am instrument -r).
+ * Reports lines "mode engine file firstMs heapKb blank fullMs" as instrumentation status "timing" (am instrument -r).
  *
  *   -e mode warm [-e engines old,web] : one warm-up open per engine, then [ROUNDS] rounds, engines alternating, every file.
  *   -e mode cold -e engine web|old -e file name : one open (run in a fresh process, after force-stop).
@@ -31,16 +32,30 @@ class OpenTiming {
     private suspend fun open(engine: String, file: File): Document =
         if (engine == "web") WebDocument.open(context, Uri.fromFile(file)) else HtmlDocument.open(context, Uri.fromFile(file))
 
-    /** Milliseconds from opening to the first page drawn. */
-    private fun time(engine: String, file: File): Long = runBlocking {
+    /** One open: ms to the first page drawn, whether that page had anything on it, and ms until laid out in full with its text read. */
+    private class Timed(val first: Long, val blank: Boolean, val full: Long)
+
+    private fun time(engine: String, file: File): Timed = runBlocking {
         val start = SystemClock.elapsedRealtime()
         val doc = open(engine, file)
         try {
-            doc.renderPage(0, 1080)?.recycle()
-            SystemClock.elapsedRealtime() - start
+            val page = doc.renderPage(0, 1080)
+            val first = SystemClock.elapsedRealtime() - start
+            val blank = page == null || isBlank(page)
+            page?.recycle()
+            // The rest a reader waits for: the whole page laid out and its text (search) read.
+            doc.awaitComplete()
+            doc.search("the")
+            Timed(first, blank, SystemClock.elapsedRealtime() - start)
         } finally {
             doc.close()
         }
+    }
+
+    /** No pixel off white in a coarse grid. */
+    private fun isBlank(b: android.graphics.Bitmap): Boolean {
+        for (y in 0 until b.height step 8) for (x in 0 until b.width step 8) if (b.getPixel(x, y) != android.graphics.Color.WHITE) return false
+        return true
     }
 
     @Test
@@ -54,9 +69,9 @@ class OpenTiming {
         }
         val files = dir.listFiles().orEmpty().filter { it.isFile }.sortedBy { it.name }
         assumeTrue(files.isNotEmpty())
-        fun record(mode: String, engine: String, file: File, ms: Long) {
+        fun record(mode: String, engine: String, file: File, t: Timed) {
             val heap = (Debug.getNativeHeapAllocatedSize() + Runtime.getRuntime().let { it.totalMemory() - it.freeMemory() }) / 1024
-            InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply { putString("timing", "$mode $engine ${file.nameWithoutExtension} $ms $heap") })
+            InstrumentationRegistry.getInstrumentation().sendStatus(0, android.os.Bundle().apply { putString("timing", "$mode $engine ${file.nameWithoutExtension} ${t.first} $heap ${if (t.blank) 1 else 0} ${t.full}") })
         }
         when (args.getString("mode", "warm")) {
             "cold" -> {

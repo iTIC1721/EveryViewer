@@ -21,12 +21,43 @@ object HtmlLayouts {
     private const val PREFS = "html_layout"
     private const val OLD = "old_layout_uris"
     private const val CHECKED = "checked_tabs"
+    private const val FELL_BACK = "fell_back_uris"
 
     private val checking = Mutex()
 
     suspend fun usesOldLayout(context: Context, uri: Uri): Boolean {
         check(context)
-        return uri.toString() in prefs(context).getStringSet(OLD, emptySet()).orEmpty()
+        val p = prefs(context)
+        val key = uri.toString()
+        if (key in p.getStringSet(OLD, emptySet()).orEmpty()) return true
+        // Opened the app's own way once (the WebView failed): if handwriting, text boxes or bookmarks
+        // were added then, the file keeps that layout.
+        if (key !in p.getStringSet(FELL_BACK, emptySet()).orEmpty()) return false
+        val app = context.applicationContext as TabPdfApp
+        if (key !in withContext(Dispatchers.IO) { markedFiles(app.database) }) return false
+        checking.withLock { p.edit().putStringSet(OLD, p.getStringSet(OLD, emptySet()).orEmpty() + key).commit() }
+        return true
+    }
+
+    /** [uri] opened with the WebView (no marks on the app's layout, or it would have kept that): no longer fallen back. */
+    suspend fun openedWithWebView(context: Context, uri: Uri) {
+        val p = prefs(context)
+        val key = uri.toString()
+        if (key !in p.getStringSet(FELL_BACK, emptySet()).orEmpty()) return
+        checking.withLock { p.edit().putStringSet(FELL_BACK, p.getStringSet(FELL_BACK, emptySet()).orEmpty() - key).commit() }
+    }
+
+    /**
+     * [uri] was opened the app's own way because the WebView failed. Not for a file already marked
+     * on the WebView's layout (that one stays with the WebView).
+     */
+    suspend fun fellBack(context: Context, uri: Uri) {
+        val p = prefs(context)
+        val key = uri.toString()
+        if (key in p.getStringSet(FELL_BACK, emptySet()).orEmpty()) return
+        val app = context.applicationContext as TabPdfApp
+        if (key in withContext(Dispatchers.IO) { markedFiles(app.database) }) return
+        checking.withLock { p.edit().putStringSet(FELL_BACK, p.getStringSet(FELL_BACK, emptySet()).orEmpty() + key).commit() }
     }
 
     /**

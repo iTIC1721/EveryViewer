@@ -209,4 +209,37 @@ class WebHtmlTest {
         pdf.close()
         doc.close()
     }
+
+    /** A page whose script never ends doesn't hold the tab: opening gives up in a while (the app then lays it out itself). */
+    @Test
+    fun endlessScriptGivesUp() = runBlocking {
+        // Open before, its page process shared with the stuck one.
+        val before = open("""<body style="background:#008000"><p>먼저연페이지</p></body>""", "before.html")
+        val started = android.os.SystemClock.elapsedRealtime()
+        val failed = try {
+            open("""<body><p>멈춘페이지</p><script>onload = () => setTimeout(() => { for (;;) {} }, 0);</script></body>""", "stuck.html").close()
+            false
+        } catch (e: java.io.IOException) {
+            true
+        }
+        assertTrue(failed)
+        assertTrue(android.os.SystemClock.elapsedRealtime() - started < 30_000)
+        // The next page still opens, and the one open before is drawn again.
+        val doc = open("<p>다음페이지</p>")
+        assertNotNull(doc.at("다음페이지"))
+        doc.close()
+        val page = before.renderPage(0, 480)!!
+        assertEquals(android.graphics.Color.rgb(0, 128, 0), page.getPixel(10, 10))
+        before.close()
+    }
+
+    /** A page that reloads itself stays as it was first shown. */
+    @Test
+    fun reloadingPageStays() = runBlocking {
+        val doc = open("""<head><meta http-equiv="refresh" content="0"></head><body><p>새로고침하는글</p><script>setTimeout(() => location.reload(), 50);</script></body>""")
+        assertNotNull(doc.at("새로고침하는글"))
+        kotlinx.coroutines.delay(1500)
+        assertNotNull(doc.at("새로고침하는글"))
+        doc.close()
+    }
 }

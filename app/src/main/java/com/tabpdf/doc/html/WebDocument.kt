@@ -120,6 +120,7 @@ class WebDocument private constructor(
             field = value && hasDarkLook
         }
 
+    @Volatile
     private var closed = false
     private var darkLoaded: Loaded? = null
     private val darkLoading = Mutex()
@@ -132,13 +133,15 @@ class WebDocument private constructor(
         val view = light ?: return@launch
         var info: Info? = null
         try {
-            while (!finished.isCompleted) {
-                val h = runCatching { view.evaluate(HEIGHT_JS).toFloat() }.getOrDefault(0f)
-                if (h >= (tops.size) * PAGE_HEIGHT) {
-                    tops = fullPages(h)
-                    laidOut.value = LayoutProgress(tops.size - 1, complete = false)
+            withTimeout(LOAD_TIMEOUT_MS) {
+                while (!finished.isCompleted) {
+                    val h = min(runCatching { view.evaluate(HEIGHT_JS).toFloat() }.getOrDefault(0f), MAX_HEIGHT)
+                    if (h >= (tops.size) * PAGE_HEIGHT) {
+                        tops = fullPages(h)
+                        laidOut.value = LayoutProgress(tops.size - 1, complete = false)
+                    }
+                    delay(GROW_POLL_MS)
                 }
-                delay(GROW_POLL_MS)
             }
             settle(view, finished)
             info = Info.of(view.evaluate(INFO_JS))
@@ -150,7 +153,7 @@ class WebDocument private constructor(
         }
         // The pages given keep their size: a page that ends up shorter keeps them, blank below.
         val shown = (tops.size - 1) * PAGE_HEIGHT
-        tops = cut(max(info?.height ?: shown, shown))
+        tops = cut(min(max(info?.height ?: shown, shown), max(MAX_HEIGHT, shown)))
         hasDarkLook = info?.dark ?: false
         laidOut.value = LayoutProgress(tops.size - 1, complete = true)
     }
@@ -159,7 +162,7 @@ class WebDocument private constructor(
     private val content = scope.async {
         completion.join()
         val view = light ?: throw IOException("Closed")
-        readContent(view)
+        withTimeout(CONTENT_TIMEOUT_MS) { readContent(view) }
     }
 
     private suspend fun content(): Content? = try {
@@ -187,8 +190,11 @@ class WebDocument private constructor(
             return null
         }
         return withContext(Dispatchers.Main) {
-            if (closed || view.destroyed) return@withContext null
-            bitmap.eraseColor(Color.WHITE)
+            if (closed || view.dead) {
+                bitmap.recycle()
+                return@withContext null
+            }
+            bitmap.eraseColor(if (view.darkLook) DARK_CANVAS else Color.WHITE)
             val canvas = Canvas(bitmap)
             // The view is WIDTH CSS px wide in its own pixels; drawn whole, moved up to the page.
             canvas.scale(widthPx / view.view.width.toFloat(), widthPx / view.view.width.toFloat())
@@ -198,9 +204,51 @@ class WebDocument private constructor(
         }
     }
 
+    private val reloading = Mutex()
+
+    /**
+     * The light page, loaded again if its process has ended (another page's script was stopped,
+     * or the system let it go for memory): the same file lays out the same way.
+     */
+    private suspend fun lightView(): Loaded? {
+        val current = light ?: return null
+        if (!current.dead || !laidOut.value.complete) return current
+        return reloading.withLock {
+            val now = light ?: return@withLock null
+            if (!now.dead) return@withLock now
+            try {
+                val (loaded, done) = start(context, source, darkLook = false)
+                try {
+                    settle(loaded, done)
+                } catch (e: Throwable) {
+                    withContext(Dispatchers.Main + NonCancellable) { loaded.destroy() }
+                    throw e
+                }
+                withContext(Dispatchers.Main + NonCancellable) {
+                    now.destroy()
+                    if (closed) loaded.destroy() else light = loaded
+                }
+                light
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("EveryViewer", "Page not loaded again: ${e.javaClass.simpleName}")
+                null
+            }
+        }
+    }
+
     /** The loaded page in the look asked for; the dark one is loaded the first time it is. */
     private suspend fun view(dark: Boolean): Loaded? {
-        if (!dark) return light
+        if (!dark) return lightView()
+        darkLoaded?.takeIf { it.dead }?.let { gone ->
+            darkLoading.withLock {
+                if (darkLoaded === gone) {
+                    withContext(Dispatchers.Main + NonCancellable) { gone.destroy() }
+                    darkLoaded = null
+                }
+            }
+        }
         darkLoaded?.let { return it }
         return darkLoading.withLock {
             darkLoaded ?: try {
@@ -220,7 +268,7 @@ class WebDocument private constructor(
             } catch (e: Exception) {
                 android.util.Log.w("EveryViewer", "Dark look not loaded: ${e.javaClass.simpleName}")
                 null
-            } ?: light
+            } ?: lightView()
         }
     }
 
@@ -344,6 +392,9 @@ class WebDocument private constructor(
         WebStorage.getInstance().deleteOrigin(source.origin)
     }
 
+    /** The page's process ended. */
+    private class Gone : IOException("Page process ended")
+
     /** Thrown when this device has no WebView to use (missing, disabled, or failing to start). */
     class Unavailable(cause: Throwable?) : IOException("No WebView", cause)
 
@@ -401,21 +452,41 @@ class WebDocument private constructor(
         }
     }
 
+    /** Whether the page's process has ended; told by the WebView's client. */
+    private class Life {
+        @Volatile
+        var gone = false
+    }
+
     /** A page loaded in a WebView not shown anywhere, sized to the reading width. */
-    private class Loaded(val view: WebView, val density: Float) {
+    private class Loaded(val view: WebView, val density: Float, val darkLook: Boolean, private val life: Life) {
         var destroyed = false
             private set
 
-        /** Runs [js] in the page and returns its result, a string. */
-        suspend fun evaluate(js: String): String = withContext(Dispatchers.Main) {
-            if (destroyed) throw IOException("Closed")
-            suspendCancellableCoroutine { cont ->
-                view.evaluateJavascript(js) { raw ->
-                    // The result comes as JSON: a string literal for a string.
-                    val value = runCatching { JSONTokener(raw).nextValue() }.getOrNull()
-                    cont.resume(value as? String ?: "")
+        /** Closed, or its page's process has ended (it crashed or was let go of for memory): of no more use. */
+        val dead: Boolean get() = destroyed || life.gone
+
+        /** Runs [js] in the page and returns its result, a string. Throws if the page doesn't answer in a while (a script that never ends). */
+        suspend fun evaluate(js: String): String = withTimeoutOrNull(EVALUATE_TIMEOUT_MS) {
+            withContext(Dispatchers.Main) {
+                if (dead) throw IOException("Closed")
+                suspendCancellableCoroutine { cont ->
+                    view.evaluateJavascript(js) { raw ->
+                        // The result comes as JSON: a string literal for a string.
+                        val value = runCatching { JSONTokener(raw).nextValue() }.getOrNull()
+                        if (cont.isActive) cont.resume(value as? String ?: "")
+                    }
                 }
             }
+        } ?: run {
+            // A script that never ends holds the page's process, which every page shares: ended,
+            // so the others go on (they find it gone and show nothing more).
+            withContext(Dispatchers.Main + NonCancellable) {
+                if (!destroyed && WebViewFeature.isFeatureSupported(WebViewFeature.WEB_VIEW_RENDERER_TERMINATE)) {
+                    runCatching { WebViewCompat.getWebViewRenderProcess(view)?.terminate() }
+                }
+            }
+            throw IOException("Page not answering")
         }
 
         fun destroy() {
@@ -454,6 +525,16 @@ class WebDocument private constructor(
          */
         suspend fun open(context: Context, uri: Uri): Document {
             val charset = withContext(Dispatchers.IO) { charsetFor(context, uri) }
+            return try {
+                openOnce(context, uri, charset)
+            } catch (e: Gone) {
+                // The page process ended while loading: likely one shared with a page that was just
+                // stopped (a script that never ended). Once more, in a new one.
+                openOnce(context, uri, charset)
+            }
+        }
+
+        private suspend fun openOnce(context: Context, uri: Uri, charset: String?): Document {
             val source = Source(uri, charset, "https://p${UUID.randomUUID().toString().replace("-", "").take(16)}.invalid")
             val (loaded, finished) = start(context, source, darkLook = false)
             try {
@@ -516,6 +597,7 @@ class WebDocument private constructor(
         @SuppressLint("SetJavaScriptEnabled")
         private suspend fun start(context: Context, source: Source, darkLook: Boolean): Pair<Loaded, CompletableDeferred<Unit>> {
             val finished = CompletableDeferred<Unit>()
+            val life = Life()
             val loaded = withContext(Dispatchers.Main) {
                 val view = try {
                     // Drawn whole into a canvas of any size, not just what a screen would show.
@@ -531,7 +613,7 @@ class WebDocument private constructor(
                     throw Unavailable(e)
                 }
                 val density = context.resources.displayMetrics.density
-                view.setBackgroundColor(if (darkLook) Color.TRANSPARENT else Color.WHITE)
+                view.setBackgroundColor(if (darkLook) DARK_CANVAS else Color.WHITE)
                 view.isVerticalScrollBarEnabled = false
                 view.isHorizontalScrollBarEnabled = false
                 view.settings.apply {
@@ -557,13 +639,13 @@ class WebDocument private constructor(
                     WebViewCompat.addDocumentStartJavaScript(view, START_JS, setOf("*"))
                 }
                 view.webChromeClient = Quiet
-                view.webViewClient = Client(context, source, finished)
+                view.webViewClient = Client(context, source, finished, life)
                 val w = (WIDTH * density).roundToInt()
                 val h = (VIEWPORT_HEIGHT * density).roundToInt()
                 view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
                 view.layout(0, 0, w, h)
                 view.loadUrl("${source.origin}/")
-                Loaded(view, w / WIDTH)
+                Loaded(view, w / WIDTH, darkLook, life)
             }
             return loaded to finished
         }
@@ -598,6 +680,11 @@ class WebDocument private constructor(
         }
 
         private const val SETTLE_POLL_MS = 30L
+        private const val EVALUATE_TIMEOUT_MS = 5_000L
+        private const val CONTENT_TIMEOUT_MS = 30_000L
+
+        /** Behind a page in its dark look that gives no background of its own (as a browser's dark canvas). */
+        private const val DARK_CANVAS = 0xFF121212.toInt()
         private const val EARLY_POLL_MS = 40L
         private const val GROW_POLL_MS = 250L
         private const val VISUAL_STATE_TIMEOUT_MS = 1000L
@@ -611,11 +698,18 @@ class WebDocument private constructor(
         }
 
         /** Hands the page its file and nothing else; nothing loads from elsewhere and the page can't leave. */
-        private class Client(val context: Context, val source: Source, val finished: CompletableDeferred<Unit>) : WebViewClient() {
+        private class Client(val context: Context, val source: Source, val finished: CompletableDeferred<Unit>, val life: Life) : WebViewClient() {
+            @Volatile
+            private var served = false
+
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val url = request.url
                 if (url.scheme == "data") return null
                 if (request.isForMainFrame && url.toString() == "${source.origin}/") {
+                    // Once: a page that reloads itself (location.reload, a refresh <meta>) stays as it is,
+                    // as a browser leaves a page whose next one answers "no content".
+                    if (served) return blocked(204)
+                    served = true
                     val input = try {
                         context.contentResolver.openInputStream(source.uri)
                     } catch (_: Exception) {
@@ -626,7 +720,7 @@ class WebDocument private constructor(
                 return blocked(403)
             }
 
-            private fun blocked(code: Int) =
+            private fun blocked(code: Int): WebResourceResponse =
                 WebResourceResponse("text/plain", "utf-8", code, "Blocked", emptyMap(), "".byteInputStream())
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
@@ -638,7 +732,8 @@ class WebDocument private constructor(
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
                 // The page's process ended (it crashed or was let go of for memory): this view is
                 // of no more use, but the app goes on.
-                finished.completeExceptionally(IOException("Page process ended"))
+                life.gone = true
+                finished.completeExceptionally(Gone())
                 return true
             }
         }
