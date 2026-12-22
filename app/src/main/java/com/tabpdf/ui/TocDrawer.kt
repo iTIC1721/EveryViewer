@@ -302,4 +302,4 @@ private fun BookmarkList(
     }
 }
 
-private val DrawerShape = RoundedCornerShape(topEnd = 20.dp, bottomEnd = 20.dp)
+private val DrawerShape = RoundedCornerShape(topEnd = 16.dp, bottomEnd = 16.dp)
