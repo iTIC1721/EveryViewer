@@ -75,8 +75,30 @@ class BundleTest {
         // a (2 pages), b (3), c (1) → c, a; b taken out.
         val move = BundlePages.mover(listOf("a" to 2, "b" to 3, "c" to 1), listOf("c" to 1, "a" to 2))
         assertEquals(listOf(1, 2, null, null, null, 0), (0..5).map(move))
-        // Unknown pages (past the end) go nowhere.
-        assertNull(move(6))
+        // What is past the end (of a file whose pages aren't known) stays past the end: it is never deleted.
+        assertEquals(3, move(6))
+        assertEquals(5, move(8))
+    }
+
+    @Test
+    fun aFileGoneKeepsThePagesItHad() = runBlocking {
+        val first = item("first.txt", lines("first", 200))
+        val uri = Bundles.create(context, listOf(first, item("second.txt", lines("second", 200))))
+        val bundle = BundleDocument.open(context, uri)
+        bundle.awaitComplete()
+        val pages = bundle.pageCount
+        val end = android.os.SystemClock.uptimeMillis() + 5_000
+        while (Bundles.read(uri).any { it.pages == null } && android.os.SystemClock.uptimeMillis() < end) Thread.sleep(20)
+        bundle.close()
+        File(dir, "first.txt").delete()
+
+        val again = BundleDocument.open(context, uri)
+        again.awaitComplete()
+        assertEquals("as many pages as before", pages, again.pageCount)
+        assertEquals("the second file starts where it did", pages / 2, again.search("second line 1").first().page)
+        assertNotNull("every page of the missing file is drawn", again.renderPage(pages / 2 - 1, 200))
+        assertEquals(mapOf("id-first.txt" to pages / 2, "id-second.txt" to pages / 2), again.pageCounts())
+        again.close()
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.tabpdf.ink
 import com.tabpdf.TabPdfApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +23,8 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         val bookmarks = MutableStateFlow<List<Bookmark>>(emptyList())
         val undo = ArrayDeque<Edit>()
         val redo = ArrayDeque<Edit>()
+        /** Reading what was saved. */
+        var loading: Job? = null
     }
 
     private sealed interface Edit {
@@ -53,7 +56,7 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
 
     private fun tab(tabId: String): TabInk = tabs.getOrPut(tabId) {
         TabInk().also { ink ->
-            scope.launch {
+            ink.loading = scope.launch {
                 val (strokes, texts) = withContext(Dispatchers.Default) {
                     dao.strokesOf(tabId).map { it.toInkStroke() } to dao.textsOf(tabId).map { it.toInkText(defaultTextStyle) }
                 }
@@ -68,6 +71,11 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
                 ink.texts.value = texts.filter { t -> typed.none { it.id == t.id } } + typed
             }
         }
+    }
+
+    /** Waits until what was saved of tab [tabId]'s handwriting is in [strokes], [texts] and [bookmarks]. */
+    suspend fun awaitLoaded(tabId: String) {
+        tab(tabId).loading?.join()
     }
 
     private var lastSeq = 0L
@@ -169,7 +177,9 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
      * Tab [tabId]'s pages were rearranged (a bundle edited): each stroke goes to [move] of its
      * page, or away if that is null. Undo history is dropped — it was about the old pages.
      */
-    fun movePages(tabId: String, move: (Int) -> Int?) {
+    suspend fun movePages(tabId: String, move: (Int) -> Int?) {
+        // A tab not shown yet: its strokes would come in later, still on the old pages.
+        awaitLoaded(tabId)
         val ink = tab(tabId)
         val moved = mutableListOf<InkStroke>()
         val gone = mutableListOf<InkStroke>()
@@ -191,15 +201,15 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         val goneMarks = ink.bookmarks.value.filter { move(it.page) == null }
         val movedMarks = marks.filter { m -> ink.bookmarks.value.any { it.id == m.id && it.page != m.page } }
         ink.bookmarks.value = marks.sortedBy { it.page }
-        if (goneMarks.isNotEmpty()) app.enqueueWrite { dao.deleteBookmarks(goneMarks.map { it.id }) }
-        if (movedMarks.isNotEmpty()) app.enqueueWrite { dao.insertBookmarks(movedMarks.map { it.toEntity(tabId) }) }
         ink.undo.clear()
         ink.redo.clear()
         _history.value++
-        if (gone.isNotEmpty()) delete(gone)
-        if (moved.isNotEmpty()) save(tabId, moved)
-        if (goneTexts.isNotEmpty()) app.enqueueWrite { dao.deleteTexts(goneTexts.map { it.id }) }
-        if (movedTexts.isNotEmpty()) app.enqueueWrite { dao.insertTexts(movedTexts.map { it.toEntity(tabId) }) }
+        app.enqueueWrite {
+            dao.rearrange(
+                gone.map { it.id }, goneTexts.map { it.id }, goneMarks.map { it.id },
+                moved.map { it.toEntity(tabId) }, movedTexts.map { it.toEntity(tabId) }, movedMarks.map { it.toEntity(tabId) },
+            )
+        }
     }
 
     /**

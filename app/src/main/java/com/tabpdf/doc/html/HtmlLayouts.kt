@@ -48,6 +48,20 @@ object HtmlLayouts {
     }
 
     /**
+     * A tab with handwriting now shows the file at [to] instead of [from] (it went missing and was
+     * chosen again): the app's own layout goes with it — unless another tab has handwriting on [to]
+     * as the WebView lays it out.
+     */
+    suspend fun follow(context: Context, from: Uri, to: Uri) {
+        if (from == to || !usesOldLayout(context, from) || usesOldLayout(context, to)) return
+        val app = context.applicationContext as TabPdfApp
+        val key = to.toString()
+        if (key in withContext(Dispatchers.IO) { markedFiles(app.database) }) return
+        val p = prefs(context)
+        checking.withLock { p.edit().putStringSet(OLD, p.getStringSet(OLD, emptySet()).orEmpty() + key).commit() }
+    }
+
+    /**
      * [uri] was opened the app's own way because the WebView failed. Not for a file already marked
      * on the WebView's layout (that one stays with the WebView).
      */

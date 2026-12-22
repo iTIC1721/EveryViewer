@@ -62,6 +62,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
@@ -520,6 +521,15 @@ private fun DocumentPages(
         }
         return true
     }
+
+    /** [endMarking] as the viewer goes away: at once, from the range as it is shown (nothing runs in [scope] any more). */
+    fun markOnLeaving() {
+        val color = markColor ?: return
+        val strokes = markStrokes(selection.map { (page, part) -> page to part.rects }, { document.pageSizes[it].aspect }, color)
+        markColor = null
+        selectionAnchors.value = null
+        if (strokes.isNotEmpty()) lastInk[0]?.onStroke?.invoke(strokes, InkTool.Highlighter)
+    }
     val textMark = remember(document) {
         object : TextMark {
             override fun down(position: Offset, highlighter: Boolean): Boolean {
@@ -761,6 +771,14 @@ private fun DocumentPages(
     // The tool changed, handwriting mode ended or another tab is shown: the box is done.
     LaunchedEffect(ink?.tool, active) { if (ink?.tool != InkTool.Text || !active) finishTyping() }
     BackHandler(enabled = editing != null) { finishTyping() }
+    // The viewer goes away at once when a tab outside its swipe context is chosen: what was being
+    // typed or marked is kept all the same.
+    DisposableEffect(document) {
+        onDispose {
+            finishTyping()
+            markOnLeaving()
+        }
+    }
 
     // Text search (기획서 5.5): find as the query changes, mark every match, bring the current one into view.
     var matches by remember(document) { mutableStateOf<List<SearchMatch>>(emptyList()) }
