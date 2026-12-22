@@ -18,8 +18,13 @@ interface InkDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(strokes: List<InkStrokeEntity>)
 
+    // Room turns each id into a variable of the statement, and SQLite before Android 12 takes at most
+    // 999: longer lists are deleted in parts, all or none.
     @Query("DELETE FROM ink_strokes WHERE id IN (:ids)")
-    suspend fun delete(ids: List<String>)
+    suspend fun deletePart(ids: List<String>)
+
+    @Transaction
+    suspend fun delete(ids: List<String>) = ids.chunked(MAX_IDS).forEach { deletePart(it) }
 
     @Query("DELETE FROM ink_strokes WHERE tabId IN (:tabIds)")
     suspend fun deleteStrokesOfTabs(tabIds: List<String>)
@@ -35,7 +40,10 @@ interface InkDao {
     suspend fun insertTexts(texts: List<InkTextEntity>)
 
     @Query("DELETE FROM ink_texts WHERE id IN (:ids)")
-    suspend fun deleteTexts(ids: List<String>)
+    suspend fun deleteTextsPart(ids: List<String>)
+
+    @Transaction
+    suspend fun deleteTexts(ids: List<String>) = ids.chunked(MAX_IDS).forEach { deleteTextsPart(it) }
 
     @Query("DELETE FROM ink_texts WHERE tabId IN (:tabIds)")
     suspend fun deleteTextsOfTabs(tabIds: List<String>)
@@ -50,7 +58,10 @@ interface InkDao {
     suspend fun insertBookmarks(bookmarks: List<BookmarkEntity>)
 
     @Query("DELETE FROM bookmarks WHERE id IN (:ids)")
-    suspend fun deleteBookmarks(ids: List<String>)
+    suspend fun deleteBookmarksPart(ids: List<String>)
+
+    @Transaction
+    suspend fun deleteBookmarks(ids: List<String>) = ids.chunked(MAX_IDS).forEach { deleteBookmarksPart(it) }
 
     @Query("DELETE FROM bookmarks WHERE tabId IN (:tabIds)")
     suspend fun deleteBookmarksOfTabs(tabIds: List<String>)
@@ -60,9 +71,25 @@ interface InkDao {
 
     @Transaction
     suspend fun deleteTabs(tabIds: List<String>) {
-        deleteStrokesOfTabs(tabIds)
-        deleteTextsOfTabs(tabIds)
-        deleteBookmarksOfTabs(tabIds)
+        for (part in tabIds.chunked(MAX_IDS)) {
+            deleteStrokesOfTabs(part)
+            deleteTextsOfTabs(part)
+            deleteBookmarksOfTabs(part)
+        }
+    }
+
+    /** A tab's pages rearranged: what was on pages taken out goes, the rest is saved on its new page — all or none. */
+    @Transaction
+    suspend fun rearrange(
+        goneStrokes: List<String>, goneTexts: List<String>, goneBookmarks: List<String>,
+        strokes: List<InkStrokeEntity>, texts: List<InkTextEntity>, bookmarks: List<BookmarkEntity>,
+    ) {
+        delete(goneStrokes)
+        deleteTexts(goneTexts)
+        deleteBookmarks(goneBookmarks)
+        insert(strokes)
+        insertTexts(texts)
+        insertBookmarks(bookmarks)
     }
 
     @Transaction
@@ -70,5 +97,9 @@ interface InkDao {
         deleteOrphanStrokes()
         deleteOrphanTexts()
         deleteOrphanBookmarks()
+    }
+
+    companion object {
+        const val MAX_IDS = 500
     }
 }

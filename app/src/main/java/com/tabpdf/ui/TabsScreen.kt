@@ -276,6 +276,14 @@ fun TabsScreen(
         if (result == SnackbarResult.ActionPerformed) viewModel.undo() else viewModel.commitUndo()
     }
 
+    // Something couldn't be saved (storage full): said once, as it may be gone at the next start.
+    val saveFailed by viewModel.saveFailed.collectAsState()
+    LaunchedEffect(saveFailed) {
+        if (!saveFailed) return@LaunchedEffect
+        snackbar.showSnackbar("변경 사항을 저장하지 못했습니다. 저장 공간을 확인하세요.", duration = SnackbarDuration.Long)
+        viewModel.saveFailureShown()
+    }
+
     // A file opened from another app was open already (기획서 5.1): its tab is shown, over whatever
     // screen was up, and a new tab is still one tap away. Any undo offer showing gives way to it.
     LaunchedEffect(revealed?.id) {

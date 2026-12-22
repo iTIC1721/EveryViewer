@@ -1,12 +1,17 @@
 package com.tabpdf
 
 import android.app.Application
+import android.database.SQLException
 import com.tabpdf.data.AppDatabase
 import com.tabpdf.data.SessionRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class TabPdfApp : Application() {
@@ -23,6 +28,14 @@ class TabPdfApp : Application() {
 
     private val writes = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
+    /** Something couldn't be saved, even when tried again: the user is told ([saveFailureShown]). */
+    private val _saveFailed = MutableStateFlow(false)
+    val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+
+    fun saveFailureShown() {
+        _saveFailed.value = false
+    }
+
     override fun onCreate() {
         super.onCreate()
         com.tabpdf.pdf.RenderProcess.app = this
@@ -30,12 +43,25 @@ class TabPdfApp : Application() {
         appScope.launch {
             for (write in writes) {
                 try {
-                    write()
+                    runWrite(write)
                 } catch (e: Exception) {
                     android.util.Log.e("EveryViewer", "Session write failed: ${e.javaClass.simpleName}")
+                    if (e is SQLException) _saveFailed.value = true
                 }
             }
         }
+    }
+
+    /** Runs [write], again after a moment if the database refuses it (storage full, busy): every write can be repeated. */
+    private suspend fun runWrite(write: suspend () -> Unit) {
+        for (wait in RETRY_AFTER_MS) {
+            try {
+                return write()
+            } catch (_: SQLException) {
+                delay(wait)
+            }
+        }
+        write()
     }
 
     /**
@@ -44,5 +70,9 @@ class TabPdfApp : Application() {
      */
     fun enqueueWrite(write: suspend () -> Unit) {
         writes.trySend(write)
+    }
+
+    private companion object {
+        val RETRY_AFTER_MS = longArrayOf(100, 1_000)
     }
 }

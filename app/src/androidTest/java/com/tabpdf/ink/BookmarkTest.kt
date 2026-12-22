@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -73,7 +74,7 @@ class BookmarkTest {
         assertNull("a blank name goes back to the page's", onMain { store.bookmarks(tabId).value.last().name })
 
         // A bundle edited: page 1's file taken out, the rest moved up front.
-        onMain { store.movePages(tabId) { page -> if (page == 1) null else page - 2 } }
+        runBlocking { withContext(Dispatchers.Main) { store.movePages(tabId) { page -> if (page == 1) null else page - 2 } } }
         assertEquals(listOf(2 to "3페이지"), shown())
         assertSaved(listOf(2 to null))
 

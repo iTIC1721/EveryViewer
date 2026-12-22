@@ -28,6 +28,7 @@ import com.tabpdf.doc.Thumbnails
 import com.tabpdf.doc.TocEntry
 import com.tabpdf.doc.awaitComplete
 import com.tabpdf.doc.guarded
+import com.tabpdf.doc.html.HtmlLayouts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.net.Uri
@@ -104,6 +105,10 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
     private val _pageJump = MutableStateFlow<PageJump?>(null)
     val pageJump: StateFlow<PageJump?> = _pageJump.asStateFlow()
     private var nextJumpId = 0L
+
+    /** Something couldn't be saved to the database ([TabPdfApp.saveFailed]). */
+    val saveFailed: StateFlow<Boolean> = app.saveFailed
+    fun saveFailureShown() = app.saveFailureShown()
 
     val settings = app.settings
 
@@ -286,6 +291,7 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Shows tab [id] in the viewer. */
     fun select(id: String) {
+        finishTyping()
         val s = current()
         if (s.tab(id) == null || s.currentTabId == id) return
         _state.value = s.copy(currentTabId = id)
@@ -298,6 +304,8 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Closing (with undo) ----
 
     fun close(id: String) {
+        // Undoing the close brings back what was being typed too.
+        finishTyping()
         val s = current()
         val tab = s.tab(id) ?: return
         val context = s.context(tab.groupId)
@@ -312,6 +320,7 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Closes a group and all its tabs. */
     fun closeGroup(groupId: String) {
+        finishTyping()
         val s = current()
         val group = s.group(groupId) ?: return
         val topIndex = s.top.indexOf(group)
@@ -403,30 +412,23 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
     // ---- Replacing a missing file ----
 
     /**
-     * Points a tab whose file went missing at a newly chosen file, keeping its place. If that file
-     * is already open in another tab of the same place, the broken tab is closed and the other one
-     * shown instead, so a file is never open twice there (기획서 5.1).
+     * Points a tab whose file went missing at a newly chosen file, keeping its place and its
+     * handwriting — also when another tab shows that file already: each tab is its own (기획서 11장 3번).
      */
     fun replaceFile(id: String, file: OpenedFile) {
-        val s = current()
-        val old = s.tab(id) ?: return
-        val existing = s.context(old.groupId).firstOrNull { it.id != id && it.uri == file.uri }
-        if (existing != null) {
-            commit(s.removeTab(id).copy(currentTabId = existing.id))
-            ink.forget(listOf(id))
-            app.enqueueWrite {
-                releaseIfUnused(old)
-                Thumbnails.forget(app, listOf(id))
-            }
-            return
+        viewModelScope.launch {
+            val html = current().tab(id)?.takeIf { it.format == FileFormat.Html && file.format == FileFormat.Html }
+            if (html != null) HtmlLayouts.follow(app, html.uri, file.uri)
+            val s = current()
+            val old = s.tab(id) ?: return@launch
+            // Bumping the revision makes the viewer retry even when the same location was picked again.
+            val updated = old.copy(
+                uri = file.uri, name = file.name, isInternalCopy = file.isInternalCopy, format = file.format,
+                revision = old.revision + 1, source = file.source,
+            )
+            commit(s.replaceTab(updated))
+            app.enqueueWrite { releaseIfUnused(old) }
         }
-        // Bumping the revision makes the viewer retry even when the same location was picked again.
-        val updated = old.copy(
-            uri = file.uri, name = file.name, isInternalCopy = file.isInternalCopy, format = file.format,
-            revision = old.revision + 1, source = file.source,
-        )
-        commit(s.replaceTab(updated))
-        app.enqueueWrite { releaseIfUnused(old) }
     }
 
     /**
@@ -456,6 +458,7 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Edits tab [tabId]'s bundle; a tab of one file starts as a bundle of just that file. */
     fun startBundleEdit(tabId: String) {
+        finishTyping()
         val tab = current().tab(tabId) ?: return
         viewModelScope.launch {
             val items = if (tab.format == FileFormat.Bundle) {
@@ -515,8 +518,9 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
             if (edit.items != edit.original) {
                 val counts = pageCounts(tab, edit)
                 val move = BundlePages.mover(edit.original.map { it.id to (counts[it.id] ?: 1) }, edit.items.map { it.id to (counts[it.id] ?: 1) })
-                if (becomesBundle) bundleUri = withContext(Dispatchers.IO) { Bundles.create(app, edit.items) }
-                else withContext(Dispatchers.IO) { Bundles.write(tab.uri, edit.items) }
+                val items = edit.items.map { it.copy(pages = counts[it.id] ?: it.pages) }
+                if (becomesBundle) bundleUri = withContext(Dispatchers.IO) { Bundles.create(app, items) }
+                else withContext(Dispatchers.IO) { Bundles.write(tab.uri, items) }
                 ink.movePages(tab.id, move)
                 viewerStates[tab.id]?.let { state ->
                     viewerStates[tab.id] = move(state.page)?.let { state.copy(page = it) } ?: ViewerState()
@@ -538,7 +542,10 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Pages of every file before and after [edit]: from the open bundle, and by opening the others. */
+    /**
+     * Pages of every file before and after [edit]: from the open bundle, and by opening the others.
+     * A file that can't be opened and never was is left out.
+     */
     private suspend fun pageCounts(tab: DocTab, edit: BundleEdit): Map<String, Int> {
         val counts = mutableMapOf<String, Int>()
         // A tab of one file isn't a bundle yet: its file is opened below like one added.
@@ -549,17 +556,19 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
             } catch (_: Exception) {
                 emptyMap()
             }
-        for (item in edit.items) if (item.id !in counts) {
-            counts[item.id] = try {
+        for (item in (edit.original + edit.items).distinctBy { it.id }) if (item.id !in counts) {
+            try {
                 val document = Documents.open(app, item.uri, item.name, item.format)
                 try {
                     document.awaitComplete()
-                    document.pageCount
+                    counts[item.id] = document.pageCount
                 } finally {
                     document.close()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
-                1 // shown as one blank page
+                item.pages?.let { counts[item.id] = it }
             }
         }
         return counts
@@ -713,6 +722,7 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Exports tab [tabId] to [destination] (a file the user picked), or for sharing if null. */
     fun startExport(tabId: String, destination: Uri?) {
+        finishTyping()
         val tab = current().tab(tabId) ?: return
         exportJob?.cancel()
         _export.value = ExportState.Running(0, 0)
@@ -736,6 +746,7 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 // A copy of its own, so the viewer keeps drawing meanwhile.
                 document = Documents.open(app, tab.uri, tab.name, tab.format)
+                ink.awaitLoaded(tabId)
                 PdfExport.export(app, tab.uri, document, ink.strokes(tabId).value, ink.texts(tabId).value, target) { done, total ->
                     _export.value = ExportState.Running(done, total)
                 }

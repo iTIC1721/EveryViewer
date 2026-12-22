@@ -36,6 +36,11 @@ data class BundleItem(
     val name: String,
     val format: FileFormat,
     val isInternalCopy: Boolean,
+    /**
+     * How many pages it had when it was last open, or null if it never was: it keeps that many while
+     * it can't be opened, so handwriting on the files after it stays where it was.
+     */
+    val pages: Int? = null,
 )
 
 /**
@@ -64,10 +69,12 @@ object Bundles {
                 name = item.getString("name"),
                 format = FileFormat.fromKey(item.getString("format")),
                 isInternalCopy = item.optBoolean("copy"),
+                pages = item.optInt("pages").takeIf { it > 0 },
             )
         }
     }
 
+    @Synchronized
     fun write(file: File, items: List<BundleItem>) {
         val array = JSONArray()
         for (item in items) {
@@ -78,6 +85,7 @@ object Bundles {
                     .put("name", item.name)
                     .put("format", item.format.key)
                     .put("copy", item.isInternalCopy)
+                    .apply { if (item.pages != null) put("pages", item.pages) }
             )
         }
         // Written aside and moved into place, so a crash never leaves half a list.
@@ -101,6 +109,17 @@ object Bundles {
     fun write(uri: Uri, items: List<BundleItem>) = write(file(uri), items)
 
     /**
+     * Notes how many pages the files of the bundle at [uri] have ([counts], by [BundleItem.id]). Only
+     * that changes: the list may have been edited since it was opened.
+     */
+    @Synchronized
+    fun rememberPages(uri: Uri, counts: Map<String, Int>) {
+        val items = read(uri)
+        val noted = items.map { it.copy(pages = counts[it.id] ?: it.pages) }
+        if (noted != items) write(uri, noted)
+    }
+
+    /**
      * The bundle file at [uri], which must be one of the app's own lists: the address comes from
      * the saved session, and a damaged or tampered one must not make the app write elsewhere.
      */
@@ -117,7 +136,8 @@ object Bundles {
 object BundlePages {
     /**
      * [before] and [after] are the files (id and page count) in their old and new order. The result
-     * gives an old page's new number, or null if its file was taken out.
+     * gives an old page's new number, or null if its file was taken out. A page past the end stays
+     * past the end: what is on it belongs to a file whose page count isn't known, and is kept.
      */
     fun mover(before: List<Pair<String, Int>>, after: List<Pair<String, Int>>): (Int) -> Int? {
         val newStart = mutableMapOf<String, Int>()
@@ -128,15 +148,10 @@ object BundlePages {
         }
         return { page ->
             var oldStart = 0
-            var result: Int? = null
-            for ((id, count) in before) {
-                if (page < oldStart + count) {
-                    result = newStart[id]?.let { it + page - oldStart }
-                    break
-                }
-                oldStart += count
+            val part = before.firstOrNull { (_, count) ->
+                (page < oldStart + count).also { if (!it) oldStart += count }
             }
-            result
+            if (part == null) start + page - oldStart else newStart[part.first]?.let { it + page - oldStart }
         }
     }
 }
@@ -144,10 +159,12 @@ object BundlePages {
 /**
  * Several files shown as one document (기획서 5.1: 파일 묶음): their pages one after another, in
  * the bundle's order. Each file is opened as it would be in a tab of its own; search, selection
- * and links go to the file a page belongs to. A file that can't be opened shows as one blank
- * page with its name, so the rest of the bundle still opens.
+ * and links go to the file a page belongs to. A file that can't be opened shows as blank pages with
+ * its name, as many as it had when it last opened (one if it never did), so the rest of the bundle
+ * still opens and its pages keep their numbers.
  */
 class BundleDocument private constructor(
+    private val uri: Uri,
     private val parts: List<Part>,
 ) : Document {
     /** A file of the bundle, or null where it couldn't be opened. */
@@ -165,9 +182,17 @@ class BundleDocument private constructor(
         // A file still being laid out (text) holds back the pages after it, never the ones before.
         val growing = parts.mapNotNull { it.document?.progress }
         if (growing.isNotEmpty()) scope.launch { combine(growing) { snapshot() }.collect { _progress.value = it } }
+        scope.launch(Dispatchers.IO) {
+            awaitComplete()
+            try {
+                Bundles.rememberPages(uri, pageCounts())
+            } catch (_: Exception) {
+                // The bundle is gone, or can't be saved now: noted the next time.
+            }
+        }
     }
 
-    private fun pagesOf(part: Part): Int = part.document?.pageCount ?: 1
+    private fun pagesOf(part: Part): Int = part.document?.pageCount ?: part.item.pages ?: 1
 
     private fun completeOf(part: Part): Boolean = part.document?.progress?.value?.complete ?: true
 
@@ -261,11 +286,12 @@ class BundleDocument private constructor(
 
     /**
      * Each file's page count by [BundleItem.id], once all are laid out: where every file's pages
-     * are, for moving handwriting when the bundle is edited.
+     * are, for moving handwriting when the bundle is edited. A file that can't be opened and never
+     * was is left out.
      */
     suspend fun pageCounts(): Map<String, Int> {
         awaitComplete()
-        return parts.associate { it.item.id to pagesOf(it) }
+        return parts.mapNotNull { part -> (part.document?.pageCount ?: part.item.pages)?.let { part.item.id to it } }.toMap()
     }
 
     override suspend fun close() = withContext(NonCancellable) {
@@ -274,7 +300,7 @@ class BundleDocument private constructor(
     }
 
     companion object {
-        /** A file that can't be opened stands as one A4 page. */
+        /** The pages of a file that can't be opened are A4. */
         private val MISSING_PAGE = PageSize(595f, 842f)
 
         /** Opens the bundle at [uri] (see [Bundles]), its files one by one. */
@@ -299,7 +325,7 @@ class BundleDocument private constructor(
                 withContext(NonCancellable) { parts.forEach { it.document?.close() } }
                 throw e
             }
-            BundleDocument(parts)
+            BundleDocument(uri, parts)
         }
 
         /** The page shown for a file that can't be opened: blank, with its name. */
