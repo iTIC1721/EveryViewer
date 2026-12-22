@@ -101,7 +101,7 @@ git commit -F <메시지파일 경로>
 1. README·기획서에 새 기능을 반영하고 버전을 올려 `main`에 머지한다.
 2. 배포용 키로 `assembleRelease`를 만들고, 이전 릴리스가 설치된 기기에 덮어 설치해 탭과 필기가 남는지 본다.
 3. 태그를 붙여 올린다.
-4. 릴리스 노트를 `plain-writing` 스킬로 쓰고, 사용자 확인 후 `gh release create`로 APK와 함께 올린다. 노트 끝에 적을 SHA-256 두 가지는 CLAUDE.md의 "빌드" 절에 있다.
+4. 릴리스 노트를 `plain-writing` 스킬의 [RELEASE-NOTES.md](../plain-writing/RELEASE-NOTES.md)대로 쓰고, 사용자 확인 후 `gh release create`로 APK와 함께 올린다. 노트 끝에 적을 SHA-256 두 가지는 CLAUDE.md의 "빌드" 절에 있다.
 
 ## 5. 작업 흐름 요약 (Claude용 체크리스트)
 
