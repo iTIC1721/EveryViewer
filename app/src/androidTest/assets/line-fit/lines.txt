@@ -1,0 +1,478 @@
+# Where Word, PowerPoint and Edge start each line: file, page, left and middle (fractions of the page; an HTML page is 480 x 1000), first letters. Made by tools/line-fit.py.
+contents.docx	0	0.1446	0.1121	사업
+contents.docx	0	0.1210	0.1441	1.1
+contents.docx	0	0.1446	0.1762	세부
+contents.docx	0	0.1210	0.2083	이름
+grid-15.docx	0	0.1210	0.1169	이 보고서는
+grid-15.docx	0	0.1210	0.1490	작성하였다.
+grid-15.docx	0	0.1210	0.1811	드러졌다.
+grid-15.docx	0	0.1210	0.2131	The commi
+grid-15.docx	0	0.1210	0.2452	revised b
+grid-15.docx	0	0.1210	0.2773	materials
+grid-15.docx	0	0.1210	0.3093	14, 2026.
+grid-15.docx	0	0.1210	0.3414	Android
+grid-15.docx	0	0.1210	0.3735	breaking
+grid-15.docx	0	0.1210	0.4056	justify,
+grid-15.docx	0	0.1210	0.4377	회의에서는
+grid-15.docx	0	0.1210	0.4697	마무리하기로
+grid-15.docx	0	0.1210	0.5018	이 보고서는
+grid-15.docx	0	0.1210	0.5339	작성하였다.
+grid-15.docx	0	0.1210	0.5660	드러졌다.
+grid-15.docx	0	0.1210	0.5980	The commi
+grid-15.docx	0	0.1210	0.6301	revised b
+grid-15.docx	0	0.1210	0.6622	materials
+grid-15.docx	0	0.1210	0.6942	14, 2026.
+grid-15.docx	0	0.1210	0.7263	Android
+grid-15.docx	0	0.1210	0.7584	breaking
+grid-15.docx	0	0.1210	0.7905	justify,
+grid-15.docx	0	0.1210	0.8225	회의에서는
+grid-15.docx	0	0.1210	0.8546	마무리하기로
+grid-off.docx	0	0.1210	0.1111	이 보고서는
+grid-off.docx	0	0.1210	0.1316	작성하였다.
+grid-off.docx	0	0.1210	0.1521	드러졌다.
+grid-off.docx	0	0.1210	0.1727	The commi
+grid-off.docx	0	0.1210	0.1932	revised b
+grid-off.docx	0	0.1210	0.2137	materials
+grid-off.docx	0	0.1210	0.2342	14, 2026.
+grid-off.docx	0	0.1210	0.2549	Android
+grid-off.docx	0	0.1210	0.2754	breaking
+grid-off.docx	0	0.1210	0.2959	justify,
+grid-off.docx	0	0.1210	0.3165	회의에서는
+grid-off.docx	0	0.1210	0.3370	마무리하기로
+grid-off.docx	0	0.1210	0.3575	이 보고서는
+grid-off.docx	0	0.1210	0.3781	작성하였다.
+grid-off.docx	0	0.1210	0.3986	드러졌다.
+grid-off.docx	0	0.1210	0.4193	The commi
+grid-off.docx	0	0.1210	0.4398	revised b
+grid-off.docx	0	0.1210	0.4603	materials
+grid-off.docx	0	0.1210	0.4808	14, 2026.
+grid-off.docx	0	0.1210	0.5014	Android
+grid-off.docx	0	0.1210	0.5219	breaking
+grid-off.docx	0	0.1210	0.5424	justify,
+grid-off.docx	0	0.1210	0.5630	회의에서는
+grid-off.docx	0	0.1210	0.5836	마무리하기로
+grid.docx	0	0.1210	0.1235	이
+grid.docx	0	0.1210	0.1685	바탕으로
+grid.docx	0	0.1210	0.2137	부문의
+grid.docx	0	0.1210	0.2587	로
+grid.docx	0	0.1210	0.3135	The commi
+grid.docx	0	0.1210	0.3587	be revise
+grid.docx	0	0.1210	0.4037	costs of
+grid.docx	0	0.1210	0.4488	scheduled
+grid.docx	0	0.1210	0.5035	Android
+grid.docx	0	0.1210	0.5487	line brea
+grid.docx	0	0.1210	0.5937	있다(예: jus
+grid.docx	0	0.1210	0.6485	회의에서는
+grid.docx	0	0.1210	0.6935	30일"까지
+grid.docx	0	0.1210	0.7483	이
+grid.docx	0	0.1210	0.7935	바탕으로
+grid.docx	0	0.1210	0.8385	부문의
+grid.docx	0	0.1210	0.8835	로
+grid.docx	1	0.1210	0.1235	The commi
+grid.docx	1	0.1210	0.1685	be revise
+grid.docx	1	0.1210	0.2137	costs of
+grid.docx	1	0.1210	0.2587	scheduled
+grid.docx	1	0.1210	0.3135	Android
+grid.docx	1	0.1210	0.3587	line brea
+grid.docx	1	0.1210	0.4036	있다(예: jus
+grid.docx	1	0.1210	0.4585	회의에서는
+grid.docx	1	0.1210	0.5034	30일"까지
+hcr-batang.docx	0	0.1210	0.1113	이 보고서는 20
+hcr-batang.docx	0	0.1210	0.1322	로 작성하였다.
+hcr-batang.docx	0	0.1210	0.1533	이 두드러졌다.
+hcr-batang.docx	0	0.1210	0.1744	다.
+hcr-batang.docx	0	0.1210	0.2050	The commi
+hcr-batang.docx	0	0.1210	0.2261	be revise
+hcr-batang.docx	0	0.1210	0.2472	costs of
+hcr-batang.docx	0	0.1210	0.2683	scheduled
+hcr-batang.docx	0	0.1210	0.2988	Android
+hcr-batang.docx	0	0.1210	0.3199	breaking
+hcr-batang.docx	0	0.1210	0.3411	(예: justi
+hcr-batang.docx	0	0.1210	0.3716	회의에서는 예산
+hcr-batang.docx	0	0.1210	0.3926	지 마무리하기로
+heading.docx	0	0.1210	0.1339	1.1
+heading.docx	0	0.1210	0.1664	The commi
+heading.docx	0	0.1210	0.1889	be revise
+heading.docx	0	0.1210	0.2116	costs of
+heading.docx	0	0.1210	0.2341	scheduled
+heading.docx	0	0.1210	0.2663	Android
+heading.docx	0	0.1210	0.2888	line brea
+heading.docx	0	0.1210	0.3113	있다(예: jus
+heading.docx	0	0.1210	0.3436	회의에서는
+heading.docx	0	0.1210	0.3661	30일"까지
+heading.docx	0	0.1210	0.4104	1.5
+heading.docx	0	0.1210	0.4431	The commi
+heading.docx	0	0.1210	0.4656	be revise
+heading.docx	0	0.1210	0.4883	costs of
+heading.docx	0	0.1210	0.5108	scheduled
+heading.docx	0	0.1210	0.5428	Android
+heading.docx	0	0.1210	0.5655	line brea
+heading.docx	0	0.1210	0.5880	있다(예: jus
+heading.docx	0	0.1210	0.6203	회의에서는
+heading.docx	0	0.1210	0.6428	30일"까지
+heading.docx	0	0.1210	0.6871	1.9
+heading.docx	0	0.1210	0.7196	The commi
+heading.docx	0	0.1210	0.7423	be revise
+heading.docx	0	0.1210	0.7648	costs of
+heading.docx	0	0.1210	0.7873	scheduled
+heading.docx	0	0.1210	0.8196	Android
+heading.docx	0	0.1210	0.8422	line brea
+heading.docx	0	0.1210	0.8647	있다(예: jus
+heading.docx	0	0.1210	0.8969	회의에서는
+heading.docx	1	0.1210	0.1121	30일"까지
+indent.docx	0	0.1714	0.1121	이
+indent.docx	0	0.1546	0.1347	자료를
+indent.docx	0	0.1546	0.1573	신규
+indent.docx	0	0.1546	0.1798	직접
+indent.docx	0	0.1714	0.2120	The commi
+indent.docx	0	0.1546	0.2347	plan shou
+indent.docx	0	0.1546	0.2572	than-expe
+indent.docx	0	0.1546	0.2797	up meetin
+indent.docx	0	0.1714	0.3119	Android
+indent.docx	0	0.1546	0.3345	이때
+indent.docx	0	0.1546	0.3570	씩
+indent.docx	0	0.1714	0.3892	회의에서는
+indent.docx	0	0.1546	0.4119	"11월
+indent.docx	0	0.1546	0.4344	다.
+list-flat.docx	0	0.1881	0.1121	이
+list-flat.docx	0	0.1210	0.1347	자료를
+list-flat.docx	0	0.1210	0.1573	객(B2B)
+list-flat.docx	0	0.1210	0.1799	어려우므로
+list-flat.docx	0	0.1881	0.2024	The commi
+list-flat.docx	0	0.1210	0.2251	should be
+list-flat.docx	0	0.1210	0.2478	expected
+list-flat.docx	0	0.1210	0.2703	is schedu
+list-number.docx	0	0.1950	0.1121	이
+list-number.docx	0	0.1950	0.1347	자료를
+list-number.docx	0	0.1950	0.1573	신규
+list-number.docx	0	0.1950	0.1799	직접
+list-number.docx	0	0.1950	0.2024	The commi
+list-number.docx	0	0.1950	0.2251	plan shou
+list-number.docx	0	0.1950	0.2478	higher-th
+list-number.docx	0	0.1950	0.2703	follow-up
+list-number.docx	0	0.1950	0.2929	Android
+list-number.docx	0	0.1950	0.3155	이때
+list-number.docx	0	0.1950	0.3382	줄씩
+list-number.docx	0	0.1950	0.3607	회의에서는
+list-number.docx	0	0.1950	0.3833	"11월
+list-number.docx	0	0.1950	0.4059	다.
+list-number.docx	0	0.1950	0.4285	이
+list-number.docx	0	0.1950	0.4511	자료를
+list-number.docx	0	0.1950	0.4737	신규
+list-number.docx	0	0.1950	0.4962	직접
+list-number.docx	0	0.1950	0.5189	The commi
+list-number.docx	0	0.1950	0.5414	plan shou
+list-number.docx	0	0.1950	0.5641	higher-th
+list-number.docx	0	0.1950	0.5868	follow-up
+list-number.docx	0	0.1950	0.6093	Android
+list-number.docx	0	0.1950	0.6319	이때
+list-number.docx	0	0.1950	0.6545	줄씩
+list-number.docx	0	0.1950	0.6771	회의에서는
+list-number.docx	0	0.1950	0.6996	"11월
+list-number.docx	0	0.1950	0.7223	다.
+list-number.docx	0	0.1950	0.7448	이
+list-number.docx	0	0.1950	0.7675	자료를
+list-number.docx	0	0.1950	0.7900	신규
+list-number.docx	0	0.1950	0.8127	직접
+list-number.docx	0	0.1950	0.8352	The commi
+list-number.docx	0	0.1950	0.8579	plan shou
+list-number.docx	0	0.1950	0.8806	higher-th
+list-number.docx	1	0.1950	0.1121	follow-up
+list-number.docx	1	0.1950	0.1347	Android
+list-number.docx	1	0.1950	0.1573	이때
+list-number.docx	1	0.1950	0.1799	줄씩
+list-number.docx	1	0.1950	0.2024	회의에서는
+list-number.docx	1	0.1950	0.2251	"11월
+list-number.docx	1	0.1950	0.2476	다.
+slides.pptx	0	0.0492	0.0986	2026년
+slides.pptx	0	0.0492	0.1386	정리한
+slides.pptx	0	0.0492	0.1787	신규
+slides.pptx	0	0.0492	0.2187	으며
+slides.pptx	0	0.0492	0.2587	The
+slides.pptx	0	0.0492	0.2987	agreed
+slides.pptx	0	0.0492	0.3387	Android
+slides.pptx	0	0.0492	0.3787	칙이
+slides.pptx	1	0.0679	0.0986	2026년
+slides.pptx	1	0.0679	0.1386	를
+slides.pptx	1	0.0679	0.1787	신규
+slides.pptx	1	0.0679	0.2187	였으며
+slides.pptx	1	0.0679	0.2587	The
+slides.pptx	1	0.0679	0.2987	and
+slides.pptx	1	0.0679	0.3387	Android
+slides.pptx	1	0.0679	0.3787	규칙이
+slides.pptx	2	0.0492	0.0975	2026년 하반기
+slides.pptx	2	0.0492	0.1375	정리한 자료입니다
+slides.pptx	2	0.0492	0.1776	신규 고객(B2B
+slides.pptx	2	0.0492	0.2176	집계 기준 변경에
+slides.pptx	2	0.0492	0.2636	The commi
+slides.pptx	2	0.0492	0.3036	agreed to
+slides.pptx	2	0.0492	0.3375	Android 앱
+slides.pptx	2	0.0492	0.3776	다르면 한 줄씩
+slides.pptx	3	0.0679	0.0975	2026년 하반기
+slides.pptx	3	0.0679	0.1375	정리한 자료입니다
+slides.pptx	3	0.0679	0.1776	신규 고객(B2B
+slides.pptx	3	0.0679	0.2176	며 집계 기준 변
+slides.pptx	3	0.0679	0.2636	The commi
+slides.pptx	3	0.0679	0.3036	agreed to
+slides.pptx	3	0.0679	0.3375	Android 앱
+slides.pptx	3	0.0679	0.3776	이 다르면 한 줄
+slides.pptx	4	0.0492	0.1015	2026년
+slides.pptx	4	0.0492	0.1415	정리한
+slides.pptx	4	0.0492	0.1815	신규
+slides.pptx	4	0.0492	0.2215	며
+slides.pptx	4	0.0492	0.2617	The commi
+slides.pptx	4	0.0492	0.3017	agreed
+slides.pptx	4	0.0492	0.3416	Android
+slides.pptx	4	0.0492	0.3816	이
+slides.pptx	5	0.0679	0.1015	2026년
+slides.pptx	5	0.0679	0.1415	를
+slides.pptx	5	0.0679	0.1815	신규
+slides.pptx	5	0.0679	0.2215	으며
+slides.pptx	5	0.0679	0.2617	The commi
+slides.pptx	5	0.0679	0.3017	agreed
+slides.pptx	5	0.0679	0.3416	Android
+slides.pptx	5	0.0679	0.3816	칙이
+slides.pptx	6	0.0492	0.1015	2026년 하반기
+slides.pptx	6	0.0492	0.1415	정리한 자료입니다
+slides.pptx	6	0.0492	0.1815	신규 고객(B2B
+slides.pptx	6	0.0492	0.2215	며 집계 기준 변
+slides.pptx	6	0.0492	0.2618	The commi
+slides.pptx	6	0.0492	0.3018	to revise
+slides.pptx	6	0.0492	0.3416	Android 앱
+slides.pptx	6	0.0492	0.3816	이 다르면 한 줄
+slides.pptx	7	0.0679	0.1015	2026년 하반기
+slides.pptx	7	0.0679	0.1415	정리한 자료입니다
+slides.pptx	7	0.0679	0.1815	신규 고객(B2B
+slides.pptx	7	0.0679	0.2215	으며 집계 기준
+slides.pptx	7	0.0679	0.2618	The commi
+slides.pptx	7	0.0679	0.3018	agreed to
+slides.pptx	7	0.0679	0.3416	Android 앱
+slides.pptx	7	0.0679	0.3816	칙이 다르면 한
+space-sum.docx	0	0.1210	0.1288	이
+space-sum.docx	0	0.1210	0.1513	바탕으로
+space-sum.docx	0	0.1210	0.1739	부문의
+space-sum.docx	0	0.1210	0.1965	로
+space-sum.docx	0	0.1210	0.2452	The commi
+space-sum.docx	0	0.1210	0.2679	be revise
+space-sum.docx	0	0.1210	0.2905	costs of
+space-sum.docx	0	0.1210	0.3130	scheduled
+space-sum.docx	0	0.1210	0.3618	Android
+space-sum.docx	0	0.1210	0.3843	line brea
+space-sum.docx	0	0.1210	0.4069	있다(예: jus
+space-sum.docx	0	0.1210	0.4558	회의에서는
+space-sum.docx	0	0.1210	0.4783	30일"까지
+spaced.docx	0	0.1210	0.1121	이
+spaced.docx	0	0.1210	0.1347	한
+spaced.docx	0	0.1210	0.1573	특히
+spaced.docx	0	0.1210	0.1798	이
+spaced.docx	0	0.1210	0.2120	The
+spaced.docx	0	0.1210	0.2347	term
+spaced.docx	0	0.1210	0.2572	account
+spaced.docx	0	0.1210	0.2798	delays
+spaced.docx	0	0.1210	0.3024	2026.
+spaced.docx	0	0.1210	0.3345	Android
+spaced.docx	0	0.1210	0.3571	다.
+spaced.docx	0	0.1210	0.3796	마다
+spaced.docx	0	0.1210	0.4119	회의에서는
+spaced.docx	0	0.1210	0.4344	를
+spaced.docx	0	0.1210	0.4569	바란다.
+tabs.docx	0	0.1210	0.1121	항목
+tabs.docx	0	0.1210	0.1347	자료를
+tabs.docx	0	0.1210	0.1573	객(B2B)
+tabs.docx	0	0.1210	0.1798	어려우므로
+tabs.docx	0	0.1210	0.2120	이름:
+tabs.docx	0	0.1210	0.2441	항목
+tabs.docx	0	0.1210	0.2667	should be
+tabs.docx	0	0.1210	0.2892	expected
+tabs.docx	0	0.1210	0.3118	is schedu
+tabs.docx	0	0.1210	0.3440	이름:
+tabs.docx	0	0.1210	0.3761	항목
+tabs.docx	0	0.1210	0.3987	이때
+tabs.docx	0	0.1210	0.4213	날
+tabs.docx	0	0.1210	0.4533	이름:
+tabs.docx	0	0.1210	0.4855	항목
+tabs.docx	0	0.1210	0.5081	"11월
+tabs.docx	0	0.1210	0.5401	이름:
+tabs.docx	0	0.1210	0.5724	항목
+tabs.docx	0	0.1210	0.5949	자료를
+tabs.docx	0	0.1210	0.6176	객(B2B)
+tabs.docx	0	0.1210	0.6401	어려우므로
+tabs.docx	0	0.1210	0.6721	이름:
+tabs.docx	0	0.1210	0.7044	항목
+tabs.docx	0	0.1210	0.7269	should be
+tabs.docx	0	0.1210	0.7495	expected
+tabs.docx	0	0.1210	0.7721	is schedu
+tabs.docx	0	0.1210	0.8042	이름:
+tabs.docx	0	0.1210	0.8364	항목
+tabs.docx	0	0.1210	0.8589	이때
+tabs.docx	0	0.1210	0.8814	날
+tabs.docx	1	0.1210	0.1121	이름:
+tabs.docx	1	0.1210	0.1441	항목
+tabs.docx	1	0.1210	0.1667	"11월
+tabs.docx	1	0.1210	0.1989	이름:
+arial.html	0	0.0167	0.0352	1. 추진 개요와
+arial.html	0	0.0167	0.0816	이 보고서는 20
+arial.html	0	0.0167	0.1041	출한 자료를 바탕
+arial.html	0	0.0167	0.1266	으며, 특히 신규
+arial.html	0	0.0167	0.1641	The commi
+arial.html	0	0.0167	0.1866	long-term
+arial.html	0	0.0167	0.2091	into acco
+arial.html	0	0.0167	0.2466	Android 앱
+arial.html	0	0.0167	0.2691	한다. line
+arial.html	0	0.0167	0.3163	2. 추진 개요와
+arial.html	0	0.0167	0.3627	이 보고서는 20
+arial.html	0	0.0167	0.3852	출한 자료를 바탕
+arial.html	0	0.0167	0.4077	으며, 특히 신규
+arial.html	0	0.0167	0.4452	The commi
+arial.html	0	0.0167	0.4677	long-term
+arial.html	0	0.0167	0.4902	into acco
+arial.html	0	0.0167	0.5277	Android 앱
+arial.html	0	0.0167	0.5502	한다. line
+arial.html	0	0.0167	0.5974	3. 추진 개요와
+arial.html	0	0.0167	0.6438	이 보고서는 20
+arial.html	0	0.0167	0.6663	출한 자료를 바탕
+arial.html	0	0.0167	0.6888	으며, 특히 신규
+arial.html	0	0.0167	0.7263	The commi
+arial.html	0	0.0167	0.7488	long-term
+arial.html	0	0.0167	0.7713	into acco
+arial.html	0	0.0167	0.8088	Android 앱
+arial.html	0	0.0167	0.8313	한다. line
+cards.html	0	0.0396	0.0290	항목 0 처리 현
+cards.html	0	0.0396	0.0500	이 보고서는 20
+cards.html	0	0.0396	0.0710	추진 현황을 정리
+cards.html	0	0.0396	0.0920	부서가 제출한
+cards.html	0	0.5333	0.0290	항목 1 처리 현
+cards.html	0	0.5333	0.0500	이 보고서는 20
+cards.html	0	0.5333	0.0710	추진 현황을 정리
+cards.html	0	0.5333	0.0920	부서가 제출한 자
+cards.html	0	0.0396	0.1450	항목 2 처리 현
+cards.html	0	0.0396	0.1660	이 보고서는 20
+cards.html	0	0.0396	0.1870	추진 현황을 정리
+cards.html	0	0.0396	0.2080	부서가 제출한 자
+cards.html	0	0.0396	0.2290	작성하였다
+cards.html	0	0.5333	0.1450	항목 3 처리 현
+cards.html	0	0.5333	0.1660	이 보고서는 20
+cards.html	0	0.5333	0.1870	추진 현황을 정리
+cards.html	0	0.5333	0.2080	부서가 제출한 자
+cards.html	0	0.5333	0.2290	작성하였다. 주요
+cards.html	0	0.0396	0.2820	항목 4 처리 현
+cards.html	0	0.0396	0.3030	이 보고서는 20
+cards.html	0	0.0396	0.3240	추진 현황을 정리
+cards.html	0	0.0396	0.3450	부서가 제출한 자
+cards.html	0	0.0396	0.3660	작성하였다. 주요
+cards.html	0	0.0396	0.3870	비
+cards.html	0	0.5333	0.2820	항목 5 처리 현
+cards.html	0	0.5333	0.3030	이 보고서는 20
+cards.html	0	0.5333	0.3240	추진 현황을 정리
+cards.html	0	0.5333	0.3450	부서가 제출한 자
+cards.html	0	0.5333	0.3660	작성하였다. 주요
+cards.html	0	0.5333	0.3870	비 12.4%
+cards.html	0	0.0396	0.4400	항목 6 처리 현
+cards.html	0	0.0396	0.4610	이 보고서는 20
+cards.html	0	0.0396	0.4820	추진 현황을 정리
+cards.html	0	0.0396	0.5030	부서가 제출한 자
+cards.html	0	0.0396	0.5240	작성하였다. 주요
+cards.html	0	0.0396	0.5450	비 12.4% 상
+cards.html	0	0.5333	0.4400	항목 7 처리 현
+cards.html	0	0.5333	0.4610	이 보고서는 20
+cards.html	0	0.5333	0.4820	추진 현황을 정리
+cards.html	0	0.5333	0.5030	부서가 제출한 자
+cards.html	0	0.5333	0.5240	작성하였다. 주요
+cards.html	0	0.5333	0.5450	비 12.4% 상
+cards.html	0	0.5333	0.5660	규
+malgun.html	0	0.0167	0.0389	1. 추진 개요와
+malgun.html	0	0.0167	0.0907	이 보고서는 20
+malgun.html	0	0.0167	0.1163	부서가 제출한 자
+malgun.html	0	0.0167	0.1419	대비 12.4%
+malgun.html	0	0.0167	0.1675	두드러졌다.
+malgun.html	0	0.0167	0.2091	The commi
+malgun.html	0	0.0167	0.2347	the long-
+malgun.html	0	0.0167	0.2603	year, tak
+malgun.html	0	0.0167	0.3019	Android 앱
+malgun.html	0	0.0167	0.3275	바뀌어야 한다.
+malgun.html	0	0.0167	0.3530	줄씩 어긋날 수
+malgun.html	0	0.0167	0.4050	2. 추진 개요와
+malgun.html	0	0.0167	0.4568	이 보고서는 20
+malgun.html	0	0.0167	0.4824	부서가 제출한 자
+malgun.html	0	0.0167	0.5080	대비 12.4%
+malgun.html	0	0.0167	0.5336	두드러졌다.
+malgun.html	0	0.0167	0.5752	The commi
+malgun.html	0	0.0167	0.6008	the long-
+malgun.html	0	0.0167	0.6264	year, tak
+malgun.html	0	0.0167	0.6680	Android 앱
+malgun.html	0	0.0167	0.6936	바뀌어야 한다.
+malgun.html	0	0.0167	0.7192	줄씩 어긋날 수
+malgun.html	0	0.0167	0.7712	3. 추진 개요와
+malgun.html	0	0.0167	0.8230	이 보고서는 20
+malgun.html	0	0.0167	0.8486	부서가 제출한 자
+malgun.html	0	0.0167	0.8742	대비 12.4%
+malgun.html	0	0.0167	0.8998	두드러졌다.
+malgun.html	0	0.0167	0.9414	The commi
+malgun.html	0	0.0167	0.9670	the long-
+malgun.html	0	0.0167	0.9925	year, tak
+malgun.html	1	0.0167	0.0341	Android 앱
+malgun.html	1	0.0167	0.0597	바뀌어야 한다.
+malgun.html	1	0.0167	0.0853	줄씩 어긋날 수
+segoe.html	0	0.0167	0.0389	1. 추진 개요와
+segoe.html	0	0.0167	0.0907	이 보고서는 20
+segoe.html	0	0.0167	0.1163	가 제출한 자료를
+segoe.html	0	0.0167	0.1419	상승하였으며, 특
+segoe.html	0	0.0167	0.1835	The commi
+segoe.html	0	0.0167	0.2091	long-term
+segoe.html	0	0.0167	0.2347	taking in
+segoe.html	0	0.0167	0.2763	Android 앱
+segoe.html	0	0.0167	0.3019	야 한다. lin
+segoe.html	0	0.0167	0.3275	수 있다.
+segoe.html	0	0.0167	0.3795	2. 추진 개요와
+segoe.html	0	0.0167	0.4313	이 보고서는 20
+segoe.html	0	0.0167	0.4568	가 제출한 자료를
+segoe.html	0	0.0167	0.4824	상승하였으며, 특
+segoe.html	0	0.0167	0.5240	The commi
+segoe.html	0	0.0167	0.5496	long-term
+segoe.html	0	0.0167	0.5752	taking in
+segoe.html	0	0.0167	0.6168	Android 앱
+segoe.html	0	0.0167	0.6424	야 한다. lin
+segoe.html	0	0.0167	0.6680	수 있다.
+segoe.html	0	0.0167	0.7200	3. 추진 개요와
+segoe.html	0	0.0167	0.7718	이 보고서는 20
+segoe.html	0	0.0167	0.7974	가 제출한 자료를
+segoe.html	0	0.0167	0.8230	상승하였으며, 특
+segoe.html	0	0.0167	0.8646	The commi
+segoe.html	0	0.0167	0.8902	long-term
+segoe.html	0	0.0167	0.9158	taking in
+segoe.html	0	0.0167	0.9574	Android 앱
+segoe.html	0	0.0167	0.9830	야 한다. lin
+segoe.html	1	0.0167	0.0085	수 있다.
+serif.html	0	0.0167	0.0384	1. 추진 개요와
+serif.html	0	0.0167	0.0907	이 보고서는 20
+serif.html	0	0.0167	0.1163	서가 제출한 자료
+serif.html	0	0.0167	0.1419	12.4% 상승하
+serif.html	0	0.0167	0.1675	졌다.
+serif.html	0	0.0167	0.2091	The commi
+serif.html	0	0.0167	0.2347	long-term
+serif.html	0	0.0167	0.2603	taking in
+serif.html	0	0.0167	0.3019	Android 앱
+serif.html	0	0.0167	0.3275	뀌어야 한다. l
+serif.html	0	0.0167	0.3530	어긋날 수 있다.
+serif.html	0	0.0167	0.4045	2. 추진 개요와
+serif.html	0	0.0167	0.4568	이 보고서는 20
+serif.html	0	0.0167	0.4824	서가 제출한 자료
+serif.html	0	0.0167	0.5080	12.4% 상승하
+serif.html	0	0.0167	0.5336	졌다.
+serif.html	0	0.0167	0.5752	The commi
+serif.html	0	0.0167	0.6008	long-term
+serif.html	0	0.0167	0.6264	taking in
+serif.html	0	0.0167	0.6680	Android 앱
+serif.html	0	0.0167	0.6936	뀌어야 한다. l
+serif.html	0	0.0167	0.7192	어긋날 수 있다.
+serif.html	0	0.0167	0.7707	3. 추진 개요와
+serif.html	0	0.0167	0.8230	이 보고서는 20
+serif.html	0	0.0167	0.8486	서가 제출한 자료
+serif.html	0	0.0167	0.8742	12.4% 상승하
+serif.html	0	0.0167	0.8998	졌다.
+serif.html	0	0.0167	0.9414	The commi
+serif.html	0	0.0167	0.9670	long-term
+serif.html	0	0.0167	0.9925	taking in
+serif.html	1	0.0167	0.0341	Android 앱
+serif.html	1	0.0167	0.0597	뀌어야 한다. l
+serif.html	1	0.0167	0.0853	어긋날 수 있다.
