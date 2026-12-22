@@ -12,6 +12,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.ink.authoring.InProgressStrokeId
 import androidx.ink.authoring.InProgressStrokesFinishedListener
@@ -111,6 +112,7 @@ private val PointerInputChange.isPen get() = type == PointerType.Stylus || type 
  * the tab (the viewer's other gesture handlers skip consumed changes). Rules (기획서 5.8.3):
  * - a pen always draws; a finger draws only when [InkBinding.fingerDraws];
  * - a second finger cancels a finger stroke and becomes two-finger scrolling and zooming;
+ * - a finger or palm that lands while the pen is near the screen does nothing at all;
  * - once a pen draws, nothing else in that gesture (a resting palm) moves the page;
  * - the eraser tool, a pen's eraser end, or the held side button erase whole strokes;
  * - or, set to undo, pressing the side button while the pen hovers undoes once;
@@ -134,6 +136,7 @@ fun Modifier.inkInput(
         var gestures = 0L
         awaitPointerEventScope {
             var active: Active? = null
+            var penNearUntil = 0L // the pen is taken to be near the screen up to then
             var claimed = false // this gesture belongs to handwriting until every pointer is up
             fun claim(value: Boolean) {
                 if (claimed != value) onClaim(value)
@@ -169,6 +172,11 @@ fun Modifier.inkInput(
                     continue
                 }
                 if (event.changes.any { it.isPen }) ink.onStylusSeen()
+                event.changes.firstOrNull { it.isPen }?.let { pen ->
+                    // The system ends the pen's hovering when a finger or palm lands: near for a moment more.
+                    penNearUntil = pen.uptimeMillis + if (event.type == PointerEventType.Exit || pen.changedToUpIgnoreConsumed()) PEN_GONE_MS else PEN_STILL_MS
+                }
+                if (!claimed && event.changes.any { it.changedToDownIgnoreConsumed() && !it.isPen && it.uptimeMillis < penNearUntil }) claim(true)
 
                 if (active == null) {
                     val fingersDown = event.changes.count { it.pressed && !it.isPen }
@@ -282,6 +290,10 @@ fun Modifier.inkInput(
             }
         }
     }
+
+/** How long the pen counts as near the screen after it left, and without a move while it hovers. */
+private const val PEN_GONE_MS = 150L
+private const val PEN_STILL_MS = 1_000L
 
 private class Active(
     val composeId: PointerId,

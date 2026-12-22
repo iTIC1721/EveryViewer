@@ -260,7 +260,7 @@ class InkInputTest {
         assertEquals("the line stays on the file's page", listOf(0), onMain { vm.ink.strokes(tabId).value.map { it.page } })
     }
 
-    private fun hover(x: Float, y: Float, vararg buttons: Int) {
+    private fun hover(x: Float, y: Float, vararg buttons: Int, leave: Boolean = true) {
         val start = SystemClock.uptimeMillis()
         var step = 0
         fun send(action: Int, state: Int) {
@@ -279,6 +279,7 @@ class InkInputTest {
             Thread.sleep(12)
             send(MotionEvent.ACTION_HOVER_MOVE, state)
         }
+        if (!leave) return
         send(MotionEvent.ACTION_HOVER_EXIT, buttons.lastOrNull() ?: 0)
         instrumentation.waitForIdleSync()
         Thread.sleep(200)
@@ -389,6 +390,22 @@ class InkInputTest {
         settle()
         drag(0.2f, 0.3f, 0.8f, 0.3f, MotionEvent.TOOL_TYPE_STYLUS)
         assertStrokes("handwriting off: even a pen doesn't draw", 2)
+    }
+
+    @Test
+    fun aPalmLandingWhileThePenIsNearDoesNothing() {
+        onMain { vm.settings.setFingerDrawing(FingerDrawing.Always) }
+        settle()
+        hover(0.5f, 0.3f, 0, 0, leave = false)
+        drag(0.2f, 0.5f, 0.8f, 0.5f, MotionEvent.TOOL_TYPE_FINGER)
+        assertStrokes("the pen is near: the palm draws nothing", 0)
+        drag(0.2f, 0.3f, 0.8f, 0.3f, MotionEvent.TOOL_TYPE_STYLUS)
+        assertStrokes("the pen itself draws", 1)
+
+        hover(0.5f, 0.3f, 0, 0)
+        settle()
+        drag(0.2f, 0.6f, 0.8f, 0.6f, MotionEvent.TOOL_TYPE_FINGER)
+        assertStrokes("the pen is gone: the finger draws again", 2)
     }
 
     @Test
