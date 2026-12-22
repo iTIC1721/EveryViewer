@@ -514,7 +514,16 @@ private class Pptx(private val zip: ZipParts) {
                 lineSpacing = lineSpacing,
                 label = label,
                 labelInHang = true,
+                // PowerPoint breaks lines inside Korean words unless told not to.
+                keepWords = para.attr("latinLnBrk") == "0",
                 markStyle = markStyle,
+                tabs = Tabs(
+                    para.child("a:tabLst")?.all("a:tab").orEmpty().mapNotNull { t ->
+                        val at = emu(t.attr("pos")) ?: return@mapNotNull null
+                        TabStop(at, when (t.attr("algn")) { "r", "dec" -> Align.Right; "ctr" -> Align.Center; else -> Align.Left })
+                    }.sortedBy { it.position },
+                    every = emu(para.attr("defTabSz")) ?: 72f,
+                ),
             )
         }
     }
@@ -528,13 +537,19 @@ private class Pptx(private val zip: ZipParts) {
             ?: 0xFF000000.toInt()
         val typeface = (chain.child("a:latin")?.attr("typeface")?.takeIf { it.isNotEmpty() }
             ?: chain.child("a:ea")?.attr("typeface"))?.let(::themeFont).orEmpty()
+        val eastAsian = chain.child("a:ea")?.attr("typeface")?.let(::themeFont)?.takeIf { it.isNotEmpty() } ?: DEFAULT_FONT
+        val latin = typeface.ifEmpty { DEFAULT_FONT }
         val heavy = listOf("black", "heavy", "헤드라인").any { it in typeface.lowercase() }
         val baseline = chain.attr("baseline")?.toIntOrNull() ?: 0
         val bold = chain.attr("b")?.let { it == "1" || it == "true" } ?: fallback.bold ?: heavy
         return TextStyle(
             size = (chain.attr("sz")?.toFiniteFloatOrNull()?.div(100f) ?: 18f) * fontScale,
             bold = bold,
-            scaleX = fontWidth(typeface, bold),
+            // Fonts whose widths are known take those; the scale is for the rest.
+            scaleX = if (OfficeFonts.find(latin) != null) 1f else fontWidth(typeface, bold),
+            latinFont = latin,
+            eastAsiaFont = eastAsian,
+            halfSpaces = false,
             italic = chain.attr("i").let { it == "1" || it == "true" },
             underline = chain.attr("u").let { it != null && it != "none" },
             strike = chain.attr("strike").let { it != null && it != "noStrike" },
@@ -774,6 +789,9 @@ private class Pptx(private val zip: ZipParts) {
         /** PowerPoint's single line pitch, in font sizes, and where the baseline sits in it. */
         const val SINGLE_LINE = 1.2f
         const val BASELINE = 1.0f
+
+        /** For text whose theme names no font: what a Korean PowerPoint draws it in. */
+        const val DEFAULT_FONT = "맑은 고딕"
     }
 }
 
