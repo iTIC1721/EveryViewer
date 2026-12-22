@@ -1,5 +1,7 @@
 package com.tabpdf.doc
 
+import android.graphics.Color
+import android.graphics.PointF
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.tabpdf.doc.office.Align
 import com.tabpdf.doc.office.DocxReader
@@ -183,6 +185,88 @@ class OfficeTest {
         assertTrue("one row of 120 lines goes over several pages", sheets.pageCount >= 3)
         for (page in 0 until sheets.pageCount) assertNotNull(sheets.renderPage(page, 300))
         sheets.close()
+    }
+
+    private fun text(t: String, props: String = "") = "<w:p><w:pPr>$props</w:pPr><w:r><w:t xml:space=\"preserve\">$t</w:t></w:r></w:p>"
+
+    /** A paragraph that ends with a page break leaves no empty line at the top of the next page (Word). */
+    @Test
+    fun whatFollowsAPageBreakStartsAtThePagesTop() = runBlocking {
+        val pageBreak = "<w:p><w:r><w:br w:type=\"page\"/></w:r></w:p>"
+        suspend fun placeOf(word: String, body: String): Pair<Int, Float> {
+            val sheets = OfficeLayout.layOut(DocxReader.read(docx(body)))
+            return sheets.search(word).single().let { it.page to it.rects.first().top * 841.9f }.also { sheets.close() }
+        }
+        val expected = placeOf("after", text("before") + text("after", "<w:pageBreakBefore/>"))
+        assertEquals(1, expected.first)
+        val cell = "<w:tbl><w:tblGrid><w:gridCol w:w=\"5000\"/></w:tblGrid><w:tr><w:tc>"
+        for (body in listOf(
+            text("before") + pageBreak + text("after"),
+            "<w:p><w:r><w:t>before</w:t><w:br w:type=\"page\"/></w:r></w:p>" + text("after"),
+        )) {
+            val (page, top) = placeOf("after", body)
+            assertEquals(1, page)
+            assertEquals(expected.second, top, 0.5f)
+        }
+        assertEquals("a table after it", 1, placeOf("after", text("before") + pageBreak + cell + text("after") + "</w:tc></w:tr></w:tbl>").first)
+        assertEquals("one that ends the document", 2, OfficeLayout.layOut(DocxReader.read(docx(text("before") + pageBreak))).pageCount)
+    }
+
+    /** Hangul and Latin letters stand apart without a space that a search or a copy would find. */
+    @Test
+    fun theRoomBetweenTwoScriptsIsNotText() = runBlocking {
+        suspend fun width(props: String): Float {
+            val sheets = OfficeLayout.layOut(DocxReader.read(docx("<w:p><w:pPr>$props</w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Arial\" w:hAnsi=\"Arial\" w:eastAsia=\"맑은 고딕\"/><w:sz w:val=\"20\"/></w:rPr><w:t>한글Word에서2026년</w:t></w:r></w:p>")))
+            val r = sheets.search("한글Word에서2026년").single().rects.single()
+            val copied = sheets.selectText(0, PointF(r.left + 0.001f, (r.top + r.bottom) / 2), PointF(r.right - 0.001f, (r.top + r.bottom) / 2))
+            assertEquals("한글Word에서2026년", copied!!.text)
+            sheets.close()
+            return (r.right - r.left) * 595.3f
+        }
+        // Four places, each about a quarter of the size (10 points) wide.
+        assertEquals(10f, width("") - width("<w:autoSpaceDE w:val=\"0\"/><w:autoSpaceDN w:val=\"0\"/>"), 1.5f)
+    }
+
+    /** The line under a heading and the dots of a table of contents are drawn, and take the room Word gives them. */
+    @Test
+    fun paragraphBordersAndTabLeadersAreDrawn() = runBlocking {
+        val border = "<w:pBdr><w:bottom w:val=\"single\" w:sz=\"24\" w:space=\"10\" w:color=\"FF0000\"/></w:pBdr>"
+        suspend fun secondTop(props: String): Float {
+            val sheets = OfficeLayout.layOut(DocxReader.read(docx(text("first", props) + text("second"))))
+            return sheets.search("second").single().rects.first().top.also { sheets.close() } * 841.9f
+        }
+        assertEquals(13f, secondTop(border) - secondTop(""), 0.5f)
+
+        val tab = "<w:tabs><w:tab w:val=\"right\" w:leader=\"dot\" w:pos=\"9000\"/></w:tabs>"
+        val sheets = OfficeLayout.layOut(
+            DocxReader.read(docx(text("first", border) + "<w:p><w:pPr>$tab</w:pPr><w:r><w:t>name</w:t><w:tab/><w:t>12</w:t></w:r></w:p>"))
+        )
+        val image = sheets.renderPage(0, 1190)!!
+        // The middle of the page, where only the line and the dots are.
+        val columns = 500 until 700
+        val red = (0 until image.height).count { y -> columns.all { x -> image.getPixel(x, y).let { Color.red(it) > 200 && Color.green(it) < 80 } } }
+        assertEquals("a line 3 points thick", 6f, red.toFloat(), 1.5f)
+        val name = sheets.search("name").single().rects.single()
+        val dark = columns.count { x -> ((name.top * image.height).toInt()..(name.bottom * image.height).toInt()).any { y -> Color.red(image.getPixel(x, y)) < 160 && Color.green(image.getPixel(x, y)) < 160 } }
+        assertTrue("dots with room between them: $dark", dark in 30..160)
+        sheets.close()
+    }
+
+    /** Numbers of a broken file: borders, their distance and leaders of any size. */
+    @Test(timeout = 20_000)
+    fun hugeBordersAndLeadersAreLaidOut() = runBlocking {
+        for (n in listOf("1000000000", "1e30", "-1e30")) {
+            val sheets = OfficeLayout.layOut(
+                DocxReader.read(
+                    docx(
+                        text("one", "<w:pBdr><w:top w:val=\"single\" w:sz=\"$n\" w:space=\"$n\"/><w:left w:val=\"single\" w:sz=\"$n\" w:space=\"$n\"/></w:pBdr>") +
+                            "<w:p><w:pPr><w:tabs><w:tab w:val=\"left\" w:leader=\"dot\" w:pos=\"5000\"/></w:tabs></w:pPr><w:r><w:rPr><w:sz w:val=\"0.0001\"/></w:rPr><w:t>a</w:t><w:tab/><w:t>b</w:t></w:r></w:p>"
+                    )
+                )
+            )
+            assertNotNull(sheets.renderPage(0, 300))
+            sheets.close()
+        }
     }
 
     /** A broken file's numbers: the tab stops after an indent far off the page are not counted out one by one. */

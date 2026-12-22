@@ -66,8 +66,24 @@ class Paragraph(
     val lineSpacing: LineSpacing = LineSpacing.Multiple(1f),
     /** Starts a new page. */
     val pageBreakBefore: Boolean = false,
+    /** At least two of its lines stand on each page it is split over (Word's widow control). */
+    val keepsPairs: Boolean = false,
+    /** Its lines stay on one page. */
+    val keepsLines: Boolean = false,
+    /** It stays on one page with the block after it (a heading). */
+    val keepsWithNext: Boolean = false,
     /** Korean words are kept whole at line ends (break only at spaces), as both editors do by default. */
     val keepWords: Boolean = true,
+    /**
+     * With [keepWords], lines break only at spaces and after dashes (Word), not also around marks
+     * or where Hangul meets another script.
+     */
+    val breaksAtSpaces: Boolean = false,
+    /** Hangul and Latin letters, or digits, next to each other are set a little apart (Word). */
+    val gapsLetters: Boolean = false,
+    val gapsDigits: Boolean = false,
+    /** Lines around the paragraph, or around it and its neighbours with the same ones; null: none. */
+    val frame: ParagraphFrame? = null,
     /** Text put before the first line (a list's bullet or number). */
     val label: Run? = null,
     /**
@@ -98,11 +114,14 @@ class Paragraph(
     val plainText: String get() = runs.joinToString("") { (it as? Run.Text)?.text ?: "" }
 }
 
+/** Lines around a paragraph, outside its text's edges by the points beside each. */
+data class ParagraphFrame(val left: Pair<Border, Float>?, val top: Pair<Border, Float>?, val right: Pair<Border, Float>?, val bottom: Pair<Border, Float>?)
+
 /** Tab stops, in points from the text's left edge: the paragraph's own, in order, then one every [every]. */
 class Tabs(val stops: List<TabStop>, val every: Float)
 
-/** Text after the tab starts at [position], or ends there (Right) or is centred on it (Center). */
-class TabStop(val position: Float, val align: Align = Align.Left)
+/** Text after the tab starts at [position], or ends there (Right) or is centred on it (Center). [leader]: what the tab's room is filled with (a table of contents' dots). */
+class TabStop(val position: Float, val align: Align = Align.Left, val leader: Char? = null)
 
 sealed interface LineSpacing {
     /**
@@ -152,7 +171,7 @@ data class TextStyle(
     val latinFont: String? = null,
     val eastAsiaFont: String? = null,
     val eastAsiaHint: Boolean = false,
-    /** Spaces beside Hangul are half a syllable wide (Word); else as wide as the font's (PowerPoint). */
+    /** Spaces beside Hangul are half a syllable wide (documents made with a Korean Word); else as wide as the font's. */
     val halfSpaces: Boolean = true,
     /** Word kerns pairs of letters (w:kern, set for text this size). */
     val kerning: Boolean = false,
@@ -211,8 +230,8 @@ class Box(
     val spaceBefore: Float = 0f,
 ) : OfficeBlock
 
-/** [repeats]: a heading row, drawn again at the top of each page the table goes on to. */
-class TableRow(val minHeight: Float = 0f, val exactHeight: Boolean = false, val repeats: Boolean = false)
+/** [repeats]: a heading row, drawn again at the top of each page the table goes on to. [keepWhole]: not split over two pages. */
+class TableRow(val minHeight: Float = 0f, val exactHeight: Boolean = false, val repeats: Boolean = false, val keepWhole: Boolean = false)
 
 class TableCell(
     val row: Int,

@@ -22,6 +22,8 @@ ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app/src
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 LABEL = re.compile(r'\d+\.|[•●■◆⚫\uf000-\uf0ff]')
 START = 9  # letters of a line looked for
+HEADING = '번호'  # starts the repeated row in line-fit-library.py's table
+LEADER = re.compile(r'[.\s]{3,}')  # the dots of a table of contents
 
 
 def without_author(src, dst):
@@ -38,9 +40,12 @@ def without_author(src, dst):
 
 def pdf_lines(path):
     """Page, left and top (fractions of the page) and first letters of each line."""
+    # Only the spaces that are there, not the room Word leaves between Hangul and Latin letters.
+    seen_heading = False
+    flags = pymupdf.TEXTFLAGS_WORDS | pymupdf.TEXT_INHIBIT_SPACES
     for number, page in enumerate(pymupdf.open(path)):
         rows = []
-        for w in sorted(page.get_text('words'), key=lambda w: (w[1] + w[3]) / 2):
+        for w in sorted(page.get_text('words', flags=flags), key=lambda w: (w[1] + w[3]) / 2):
             middle = (w[1] + w[3]) / 2
             if rows and middle - rows[-1][0] < 5:
                 rows[-1][1].append(w)
@@ -51,11 +56,15 @@ def pdf_lines(path):
             # A list's number or bullet is not part of the text.
             if len(words) > 1 and LABEL.fullmatch(words[0][4]):
                 words = words[1:]
-            text = words[0][4]
+            text = LEADER.split(words[0][4])[0]
             for a, b in zip(words, words[1:]):
-                if len(text) >= START or b[0] - a[2] > 5:  # a tab
+                if len(text) >= START or b[0] - a[2] > 5 or LEADER.search(a[4] + b[4]):  # a tab
                     break
                 text += ' ' + b[4]
+            # A table's heading row, repeated on its next pages: found once in the app.
+            if text == HEADING and seen_heading:
+                continue
+            seen_heading = seen_heading or text == HEADING
             yield number, words[0][0] / page.rect.width, middle / page.rect.height, text[:START].strip()
 
 

@@ -17,10 +17,14 @@ import kotlin.math.roundToInt
 /** A stack of blocks shown as one (a table cell, a header). */
 class StackBlock(private val placed: List<Placed>, override val height: Float) : FlowBlock() {
     /** Between its blocks, and wherever its blocks allow. */
-    override val breaks: FloatArray = buildList {
+    override val breaks: FloatArray = ends { it.breaks }
+
+    override val tightBreaks: FloatArray by lazy { ends { it.tightBreaks } }
+
+    private fun ends(of: (FlowBlock) -> FloatArray): FloatArray = buildList {
         for (p in placed) {
             add(p.y)
-            p.block.breaks.forEach { add(p.y + it) }
+            of(p.block).forEach { add(p.y + it) }
             add(p.bottom)
         }
     }.filter { it > 0f && it < height }.distinct().sorted().toFloatArray()

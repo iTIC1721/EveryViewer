@@ -17,6 +17,9 @@ internal class OfficeFont(
     val hangul: Int,
     /** A Han character's advance, 0 if unknown. */
     val han: Int,
+    /** Its letters' average width, regular and bold. */
+    private val average: Int,
+    private val boldAverage: Int?,
     /** Advances of ' ' to '~'. */
     val ascii: ShortArray,
     val boldAscii: ShortArray?,
@@ -39,6 +42,9 @@ internal class OfficeFont(
         return ems
     }
 
+    /** The room Word leaves between a letter of this font and one of the other script after it, in ems (measured). */
+    fun scriptGap(bold: Boolean): Float = ((if (bold) boldAverage else null) ?: average) / 2000f
+
     /** What kerning adds to [a]'s advance before [b] (negative: closer), in ems. */
     fun kern(a: Char, b: Char): Float = (kerning[a.code shl 16 or b.code] ?: 0) / 1000f
 
@@ -60,7 +66,7 @@ internal object OfficeFonts {
 
     private fun read(input: DataInputStream): List<OfficeFont> {
         val magic = ByteArray(4).also(input::readFully)
-        if (String(magic, Charsets.US_ASCII) != "OFM1") return emptyList()
+        if (String(magic, Charsets.US_ASCII) != "OFM2") return emptyList()
         fun ascii() = ShortArray(95) { input.readShort() }
         return List(input.readUnsignedShort()) {
             val names = List(input.readUnsignedByte()) { String(ByteArray(input.readUnsignedByte()).also(input::readFully), Charsets.UTF_8) }
@@ -68,13 +74,15 @@ internal object OfficeFonts {
             val descent = input.readShort().toInt()
             val hangul = input.readShort().toInt()
             val han = input.readShort().toInt()
+            val average = input.readShort().toInt()
             val regular = ascii()
-            val bold = if (input.readUnsignedByte() != 0) ascii() else null
+            val boldAverage = if (input.readUnsignedByte() != 0) input.readShort().toInt() else null
+            val bold = if (boldAverage != null) ascii() else null
             val others = buildMap { repeat(input.readUnsignedShort()) { put(input.readChar(), input.readShort().toInt()) } }
             val kerning = buildMap {
                 repeat(input.readUnsignedShort()) { put(input.readUnsignedByte() shl 16 or input.readUnsignedByte(), input.readShort().toInt()) }
             }
-            OfficeFont(names, ascent, descent, hangul, han, regular, bold, others, kerning)
+            OfficeFont(names, ascent, descent, hangul, han, average, boldAverage, regular, bold, others, kerning)
         }
     }
 
@@ -101,8 +109,8 @@ internal object OfficeFonts {
 
     /**
      * Whether a space between [before] and [after] is as wide as half a Hangul syllable of the
-     * East Asian font ([halfSpace]): Word makes it so beside Hangul, whatever the space's own font
-     * (measured; between other letters it keeps the font's width).
+     * East Asian font ([halfSpace]): Word makes it so beside Hangul, whatever the space's own font,
+     * in documents that ask for it ([TextStyle.halfSpaces]; between other letters it keeps the font's width).
      */
     fun isHalfSpace(before: Char?, after: Char?): Boolean =
         before?.let(::isEastAsian) == true || after?.let(::isEastAsian) == true
@@ -114,6 +122,16 @@ internal object OfficeFonts {
     fun halfSpace(style: TextStyle): Float? {
         val font = find(style.eastAsiaFont ?: KOREAN_DEFAULT)?.takeIf { it.hangul > 0 } ?: return null
         return font.hangul / 2000f + style.letterSpacing
+    }
+
+    /**
+     * Whether Word sets [a] and [b], next to each other, apart: a Hangul, Han or kana letter and a
+     * letter or digit of another script (not marks).
+     */
+    fun isScriptChange(a: Char, b: Char, letters: Boolean, digits: Boolean): Boolean {
+        fun eastAsian(c: Char) = isEastAsian(c) && c.isLetter() && c.code < 0xFF00
+        val other = if (eastAsian(a)) b else if (eastAsian(b)) a else return false
+        return !isEastAsian(other) && (if (other.isDigit()) digits else letters && other.isLetter())
     }
 
     /** Hangul, Han, kana and full-width forms. */
