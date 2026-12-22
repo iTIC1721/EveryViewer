@@ -99,6 +99,7 @@ class OfficeLayout private constructor(private val unit: Float) {
                 savedEnds = body.pageEnds(),
                 overrun = min(frame.bodyHeight * 0.05f, (frame.height - frame.bodyTop - frame.bodyHeight) / 2),
                 room = body::roomBelow,
+                overhang = body.overhang,
                 tight = body::tightBreaks,
             )
             val repeated = List(boundaries.size - 1) { i -> if (i == 0) null else body.repeatAt(boundaries[i]) }
@@ -964,15 +965,23 @@ private class ParagraphBlock(
         }
     }
 
+    private val lines = (layout.text as? Spanned)?.getSpans(0, layout.text.length, LineHeightRule::class.java)?.firstOrNull()
+
+    /** The space line spacing leaves under a page's last line doesn't have to fit on it (measured in Word). */
+    override fun roomBelow(y: Float): Float {
+        if (lines == null || frame != null && y > layout.height - 0.5f) return 0f
+        val line = (0 until layout.lineCount).minByOrNull { abs(layout.getLineBottom(it) - y) } ?: return 0f
+        return -(lines.spaceUnder[layout.getLineBottom(line)] ?: 0f)
+    }
+
+    override val overhang: Float get() = lines?.spaceUnder?.values?.maxOrNull() ?: 0f
+
     /** The height before rounding the lines to whole units, which would add up over a page. */
-    override val height: Float = (frame?.bottomHeight ?: 0f) + layout.height + ((layout.text as? Spanned)?.let { t ->
-        t.getSpans(0, t.length, LineHeightRule::class.java).firstOrNull()?.unrounded(layout.height)
-    } ?: 0f)
+    override val height: Float = (frame?.bottomHeight ?: 0f) + layout.height + (lines?.unrounded(layout.height) ?: 0f)
 
     /** Between the lines, before rounding: a line that misses the page's end by a hair goes to the next, as in Word. */
-    override val tightBreaks: FloatArray = (layout.text as? Spanned)?.getSpans(0, layout.text.length, LineHeightRule::class.java)?.firstOrNull().let { rule ->
-        FloatArray((layout.lineCount - 1).coerceAtLeast(0)) { i -> layout.getLineTop(i + 1).let { rule?.exactBottoms?.get(it) ?: it.toFloat() } }
-    }
+    override val tightBreaks: FloatArray =
+        FloatArray((layout.lineCount - 1).coerceAtLeast(0)) { i -> layout.getLineTop(i + 1).let { lines?.exactBottoms?.get(it) ?: it.toFloat() } }
 
     override val breaks: FloatArray = when {
         keepsLines -> FloatArray(0)
@@ -1050,6 +1059,9 @@ private class LineHeightRule(
     /** Where the lines end before rounding, by the rounded place. */
     val exactBottoms = HashMap<Int, Float>()
 
+    /** How much of the line ending at a place is space under its letters, by the rounded place. */
+    val spaceUnder = HashMap<Int, Float>()
+
     /** What the lines lost or gained to rounding, given the laid-out [height]; 0 unless known. */
     fun unrounded(height: Int): Float = (exactBottom - height).takeIf { abs(it) < 1f } ?: 0f
 
@@ -1062,18 +1074,20 @@ private class LineHeightRule(
         // Single: as tall as the tallest font makes the line, its baseline below the highest ascent.
         val ascent = if (spacing is LineSpacing.Single) spans.maxOf { it.size * (it.line?.ascent ?: UNKNOWN_ASCENT) / 1000f } else 0f
         val single = if (spacing is LineSpacing.Single) ascent + spans.maxOf { it.size * (it.line?.descent ?: UNKNOWN_DESCENT) / 1000f } else 0f
-        val snapped = if (grid > 0f) ceil(single / grid - GRID_SLACK) * grid else single
         val target = when (spacing) {
             is LineSpacing.Multiple -> spacing.factor * size
             is LineSpacing.AtLeast -> max(spacing.points * unit, natural.toFloat())
             is LineSpacing.Exactly -> spacing.points * unit
-            is LineSpacing.Single -> spacing.factor * snapped + if (grid > 0f) 0f else LINE_EXTRA * unit
+            // On a grid, as many of its lines as the letters need; the factor counts from one (measured).
+            is LineSpacing.Single -> if (grid > 0f) max(spacing.factor * grid, ceil(single / grid - GRID_SLACK) * grid) else spacing.factor * single + LINE_EXTRA * unit
         }
         val pitch = if (spacing is LineSpacing.Single || spacing is LineSpacing.Multiple) {
             // Rounded where the lines end, not each line: the error doesn't add up line by line.
             if (exactBottom.isNaN() || abs(exactBottom - lineHeight) >= 1f) exactBottom = lineHeight.toFloat()
             exactBottom += target
             exactBottoms[exactBottom.roundToInt()] = exactBottom
+            // On a grid the letters are in the middle.
+            if (spacing is LineSpacing.Single) spaceUnder[exactBottom.roundToInt()] = ((target - single) / if (grid > 0f) 2 else 1).coerceAtLeast(0f)
             (exactBottom.roundToInt() - lineHeight).coerceAtLeast(1)
         } else {
             target.roundToInt().coerceAtLeast(1)
@@ -1082,7 +1096,7 @@ private class LineHeightRule(
         val baseline = when (spacing) {
             is LineSpacing.Multiple -> (spacing.baseline * size).roundToInt()
             // On a grid, in the middle of the lines it takes.
-            is LineSpacing.Single -> (ascent + if (grid > 0f) (spacing.factor * snapped - single) / 2 else 0f).roundToInt()
+            is LineSpacing.Single -> (ascent + if (grid > 0f) (target - single) / 2 else 0f).roundToInt()
             else -> (pitch - size * 0.25f).roundToInt()
         }
         fm.ascent = -baseline.coerceIn(1, pitch)

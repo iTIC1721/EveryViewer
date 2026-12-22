@@ -39,8 +39,14 @@ abstract class FlowBlock {
     /** Where a page may end when none of [breaks] will do: also where the document would rather not. */
     open val tightBreaks: FloatArray get() = breaks
 
-    /** How much of the page a page ending at [y] inside the block still needs below it (a cell's margin). */
+    /**
+     * How much of the page a page ending at [y] in the block, or at its end, still needs below it
+     * (a cell's margin); negative: how much above [y] is only space, which may run past the page's end.
+     */
     open fun roomBelow(y: Float): Float = 0f
+
+    /** The most [roomBelow] lets a page run past its end. */
+    open val overhang: Float get() = 0f
 
     abstract fun draw(canvas: Canvas)
 
@@ -191,7 +197,10 @@ class FlowBuilder {
     }.distinct().sorted().toFloatArray()
 
     /** The room a page ending at [y] needs below it ([FlowBlock.roomBelow]). */
-    fun roomBelow(y: Float): Float = placed.firstOrNull { y > it.y + 0.5f && y < it.bottom - 0.5f }?.let { it.block.roomBelow(y - it.y) } ?: 0f
+    fun roomBelow(y: Float): Float = placed.firstOrNull { y > it.y + 0.5f && y <= it.bottom }?.let { it.block.roomBelow(y - it.y) } ?: 0f
+
+    /** The most [roomBelow] lets a page run past its end. */
+    val overhang: Float get() = placed.maxOfOrNull { it.block.overhang } ?: 0f
 
     fun pageBreaks(): FloatArray = forced.toFloatArray()
 
@@ -249,8 +258,10 @@ fun paginate(
     savedEnds: FloatArray = FloatArray(0),
     /** How far a page may run past [maxPage] to end where the saving program ended it. */
     overrun: Float = 0f,
-    /** The room a page ending at a position needs below it. */
+    /** The room a page ending at a position needs below it; negative if it may run past its end by that much. */
     room: ((Float) -> Float)? = null,
+    /** The most [room] lets a page run past its end. */
+    overhang: Float = 0f,
     /** Where a page may end when none of [breaks] is on it. */
     tight: (() -> FloatArray)? = null,
 ): FloatArray {
@@ -265,11 +276,11 @@ fun paginate(
         // The saving program's page end, unless it is far from this layout's (an old or foreign mark).
         val saved = savedEnds.firstOrNull { it > top + 0.5f }
             ?.takeIf { it < total && it <= limit + overrun && it >= top + (limit - top) / 2 && (pageBreak == null || it <= pageBreak) }
-        if (pageBreak == null && saved == null && total <= limit) break
+        if (pageBreak == null && saved == null && (total <= limit || total <= limit + overhang && total + (room?.invoke(total) ?: 0f) <= limit)) break
         val end = saved ?: pageBreak
-            ?: lastBreakIn(breaks, top + maxPage / 2, limit, room)
-            ?: lastBreakIn(breaks, top, limit, room)
-            ?: tight?.invoke()?.let { lastBreakIn(it, top + maxPage / 2, limit, null) ?: lastBreakIn(it, top, limit, null) }
+            ?: lastBreakIn(breaks, top + maxPage / 2, limit, room, overhang)
+            ?: lastBreakIn(breaks, top, limit, room, overhang)
+            ?: tight?.invoke()?.let { lastBreakIn(it, top + maxPage / 2, limit) ?: lastBreakIn(it, top, limit) }
             ?: limit
         // The space skipped belongs to the page before (drawn blank, past its bottom margin).
         top = nextStart?.invoke(end)?.coerceIn(end, total) ?: end
@@ -293,13 +304,13 @@ fun pageAt(boundaries: FloatArray, y: Float): Pair<Int, Float> {
     return i to ((y - boundaries[i]) / height).coerceIn(0f, 1f)
 }
 
-/** The last break in (from, to], or null. */
-private fun lastBreakIn(breaks: FloatArray, from: Float, to: Float, room: ((Float) -> Float)?): Float? {
+/** The last break in (from, to] with its [room], or null. */
+private fun lastBreakIn(breaks: FloatArray, from: Float, to: Float, room: ((Float) -> Float)? = null, overhang: Float = 0f): Float? {
     var lo = 0
-    var hi = breaks.size // first index with breaks[i] > to
+    var hi = breaks.size // first index with breaks[i] > to + overhang
     while (lo < hi) {
         val mid = (lo + hi) / 2
-        if (breaks[mid] > to) hi = mid else lo = mid + 1
+        if (breaks[mid] > to + overhang) hi = mid else lo = mid + 1
     }
     var i = lo - 1
     while (room != null && i >= 0 && breaks[i] > from && breaks[i] + room(breaks[i]) > to) i--

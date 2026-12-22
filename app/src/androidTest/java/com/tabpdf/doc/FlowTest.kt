@@ -36,6 +36,16 @@ class FlowTest {
     }
 
     @Test
+    fun spaceUnderAPagesLastLineMayRunPastItsEnd() {
+        // The line ending at 108 has 10 of space under its letters, the one at 214 only 5.
+        val room = { y: Float -> if (y == 108f) -10f else -5f }
+        val pages = { total: Float -> paginate(total, floatArrayOf(50f, 108f, 160f, 214f), maxPage = 100f, room = room, overhang = 10f) }
+        assertArrayEquals(floatArrayOf(0f, 108f, 160f, 240f), pages(240f), 0f)
+        // So may the document's end.
+        assertArrayEquals(floatArrayOf(0f, 108f, 212f), pages(212f), 0f)
+    }
+
+    @Test
     fun aPageEndsWhereTheDocumentWouldRatherNotBeforeALineIsCut() {
         val pages = paginate(250f, floatArrayOf(240f), maxPage = 100f, tight = { floatArrayOf(40f, 80f, 120f, 160f, 200f, 240f) })
         assertArrayEquals(floatArrayOf(0f, 80f, 160f, 250f), pages, 0f)
