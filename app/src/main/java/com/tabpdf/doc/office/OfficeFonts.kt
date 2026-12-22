@@ -1,7 +1,6 @@
 package com.tabpdf.doc.office
 
 import java.io.DataInputStream
-import kotlin.math.roundToInt
 
 /**
  * A font as Word lays it out (기획서 5.7): a single line [ascent] above the baseline and [descent]
@@ -27,15 +26,14 @@ internal class OfficeFont(
     private val kerning: Map<Int, Int>,
 ) {
     /**
-     * [letters]' width at [size] points, kerned or not, in ems of that size; null if a letter's
-     * width is unknown. Word sets East Asian letters at a size of whole 1/600 inches (measured:
-     * a 10 pt Malgun Gothic syllable advances 9.96 pt, an 11 pt one 11.04), which adds up along a line.
+     * [letters]' width, kerned or not, in ems; null if a letter's width is unknown. Not rounded to
+     * the printer's dots: single letters in Word's PDFs are, but along a line they add up to the
+     * font's own widths (measured).
      */
-    fun width(letters: String, bold: Boolean, kerning: Boolean, size: Float): Float? {
+    fun width(letters: String, bold: Boolean, kerning: Boolean): Float? {
         var ems = 0f
         for ((k, c) in letters.withIndex()) {
-            val a = advance(c, bold) ?: return null
-            ems += if (OfficeFonts.isEastAsian(c)) eastAsianEms(a, size) else a
+            ems += advance(c, bold) ?: return null
             if (kerning && k > 0) ems += kern(letters[k - 1], c)
         }
         return ems
@@ -109,10 +107,13 @@ internal object OfficeFonts {
     fun isHalfSpace(before: Char?, after: Char?): Boolean =
         before?.let(::isEastAsian) == true || after?.let(::isEastAsian) == true
 
-    /** That space's width in ems of [style]'s size, or null if its East Asian font is unknown. */
+    /**
+     * That space's width in ems of [style]'s size, or null if its East Asian font is unknown. Letter
+     * spacing goes on it twice (measured): once here, once as on every letter.
+     */
     fun halfSpace(style: TextStyle): Float? {
         val font = find(style.eastAsiaFont ?: KOREAN_DEFAULT)?.takeIf { it.hangul > 0 } ?: return null
-        return eastAsianEms(font.hangul / 2000f, style.textSize)
+        return font.hangul / 2000f + style.letterSpacing
     }
 
     /** Hangul, Han, kana and full-width forms. */
@@ -122,14 +123,5 @@ internal object OfficeFonts {
     /** What Word falls back to for Hangul when no East Asian typeface is given. */
     private const val KOREAN_DEFAULT = "맑은 고딕"
 }
-
-/**
- * An East Asian letter [ems] wide at [size] points as Word advances it, in ems of [size]: Word sets
- * such letters at the size rounded to a whole 1/600 inch (Latin letters keep theirs).
- */
-internal fun eastAsianEms(ems: Float, size: Float): Float =
-    if (size > 0f) ems * (size * WORD_UNITS_PER_POINT).roundToInt() / (size * WORD_UNITS_PER_POINT) else ems
-
-private const val WORD_UNITS_PER_POINT = 600f / 72f
 
 private fun isHangulSyllable(c: Char) = c.code in 0xAC00..0xD7A3

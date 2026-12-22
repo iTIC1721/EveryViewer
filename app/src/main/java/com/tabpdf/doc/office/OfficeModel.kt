@@ -72,9 +72,17 @@ class Paragraph(
     val label: Run? = null,
     /**
      * The label fills the hanging indent, so the text starts at [indentLeft] (PowerPoint's
-     * bullets); otherwise it is followed by a space.
+     * bullets); otherwise it is followed by [labelEnd].
      */
     val labelInHang: Boolean = false,
+    /** What stands between the label and the text: a space, or Word's tab. */
+    val labelEnd: String = "\u2002",
+    /** Where tabs go; null: the text layout's own small steps. */
+    val tabs: Tabs? = null,
+    /** Distance of the page's line grid (points, Word's w:docGrid): lines take a whole number of it. 0: none. */
+    val lineGrid: Float = 0f,
+    /** The space between two paragraphs is the larger of the one's after and the other's before (Word), not both. */
+    val mergesSpace: Boolean = false,
     /** Style of the paragraph mark: sets the height of an empty paragraph. */
     val markStyle: TextStyle? = null,
     /** A heading of the outline (table of contents), 0 the top level (Word's outline level, Hangul's 개요, HTML's h1). */
@@ -89,6 +97,12 @@ class Paragraph(
     /** The text, for the table of contents. */
     val plainText: String get() = runs.joinToString("") { (it as? Run.Text)?.text ?: "" }
 }
+
+/** Tab stops, in points from the text's left edge: the paragraph's own, in order, then one every [every]. */
+class Tabs(val stops: List<TabStop>, val every: Float)
+
+/** Text after the tab starts at [position], or ends there (Right) or is centred on it (Center). */
+class TabStop(val position: Float, val align: Align = Align.Left)
 
 sealed interface LineSpacing {
     /**
@@ -138,6 +152,8 @@ data class TextStyle(
     val latinFont: String? = null,
     val eastAsiaFont: String? = null,
     val eastAsiaHint: Boolean = false,
+    /** Spaces beside Hangul are half a syllable wide (Word); else as wide as the font's (PowerPoint). */
+    val halfSpaces: Boolean = true,
     /** Word kerns pairs of letters (w:kern, set for text this size). */
     val kerning: Boolean = false,
 ) {

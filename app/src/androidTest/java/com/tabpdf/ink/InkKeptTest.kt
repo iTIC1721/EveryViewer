@@ -15,7 +15,6 @@ import com.tabpdf.TabPdfApp
 import com.tabpdf.data.BookmarkEntity
 import com.tabpdf.doc.Bundles
 import com.tabpdf.doc.FileFormat
-import com.tabpdf.doc.html.HtmlLayouts
 import com.tabpdf.tabs.OpenedFile
 import com.tabpdf.tabs.SessionState
 import com.tabpdf.tabs.TabsViewModel
@@ -341,26 +340,6 @@ class InkKeptTest {
         // The same for strokes and text boxes: no such rows, but the statements must run.
         app.inkDao.delete(ids)
         app.inkDao.deleteTexts(ids)
-    }
-
-    @Test
-    fun theOldHtmlLayoutFollowsAFileChosenAgain() = runBlocking {
-        val key = SystemClock.uptimeMillis()
-        val old = Uri.parse("content://test/old-$key.html")
-        val new = Uri.parse("content://test/new-$key.html")
-        assertEquals(false, HtmlLayouts.usesOldLayout(context, new))
-        HtmlLayouts.follow(context, old, new)
-        assertEquals("the WebView's stays the WebView's", false, HtmlLayouts.usesOldLayout(context, new))
-        val prefs = context.getSharedPreferences("html_layout", 0)
-        val before = prefs.getStringSet("old_layout_uris", emptySet()).orEmpty()
-        prefs.edit().putStringSet("old_layout_uris", before + old.toString()).commit()
-        try {
-            HtmlLayouts.follow(context, old, new)
-            assertEquals(true, HtmlLayouts.usesOldLayout(context, new))
-        } finally {
-            prefs.edit().putStringSet("old_layout_uris", before).commit()
-        }
-        Unit
     }
 
     /** Writes the database refuses for a moment are tried again; ones it keeps refusing are told. */

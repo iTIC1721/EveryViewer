@@ -53,7 +53,8 @@ app/src/main/java/com/tabpdf/
   doc/office/            docx·hwpx·pptx: 안전한 zip·XML 읽기, 형식별 해석기(DocxReader, HwpxReader, hwp는 hwplib → HwpReader) → 공통 모델(OfficeModel)
                          → 용지 단위 조판(OfficeLayout: 문단·줄 간격·표 병합·테두리·쪽 넘김) → SheetDocument.
                          docx는 Word의 글꼴 치수(OfficeFonts: 폭·줄 높이·커닝, resources/…/office-fonts.bin)로 자간을 맞춰
-                         Word와 같은 자리에서 줄·쪽이 끝나게 한다. 표는 tools/office-font-metrics.py가 Windows 글꼴에서 만든다
+                         Word와 같은 자리에서 줄·쪽이 끝나게 한다. 표는 tools/office-font-metrics.py가 Windows 글꼴에서 만든다.
+                         문단 간격 합치기·줄 격자·탭도 Word의 규칙대로. 조판을 바꾸면 LineFitTest·WordFitTest로 확인
                          pptx: PptxReader(레이아웃·마스터 상속, 테마 색) → 슬라이드 모델(SlideModel) → SlideDocument
                          (도형·연결선·그림을 슬라이드 위치에 그림, 글상자·표는 OfficeLayout.box로 조판, TableStyles: 기본 표 스타일)
                          xlsx: XlsxReader(시트는 XmlPullParser로 흘려 읽음, 스타일·테마 색) → Workbook → WorkbookDocument
@@ -62,7 +63,8 @@ app/src/main/java/com/tabpdf/
                          그릴 때 고른다. HTML·epub은 다크 모드 CSS의 색만(HtmlStyle의 dark 값), 텍스트·마크다운은 앱이 정한 색
   doc/html/              HTML: 기기의 WebView로 조판·그리기(WebDocument: 창에 붙이지 않은 WebView, 폭 480 CSS px, 1000px씩 페이지,
                          네트워크·파일·이동 차단, 멈춘 뒤 글자 위치·링크·제목을 JS로 읽어 찾기·선택·목차·링크에 씀).
-                         WebView가 없거나, WebView 전에 필기를 넣은 탭의 파일(HtmlLayouts)은 옛 조판:
+                         Windows 글꼴 이름은 PcFonts가 기기 글꼴을 PC 폭·줄 높이로 맞춘 FontFace로 넣는다.
+                         WebView가 없거나 페이지를 못 불러오면 앱의 조판(HtmlDocument, epub도 이것):
                          jsoup으로 DOM → CSS 적용(Css: 선택자·@media, HtmlStyle: 계산된 스타일·기본 스타일 시트)
                          → 오피스 공통 모델(HtmlReader: 문단·목록·표·상자 Box) → OfficeLayout.flow(고정 폭, 페이지 간격 없음).
                          페이지 안의 SVG: SvgPicture가 페이지 CSS를 요소마다 먼저 적용한 독립 SVG(밝은·어두운 화면 둘)를 만들고,

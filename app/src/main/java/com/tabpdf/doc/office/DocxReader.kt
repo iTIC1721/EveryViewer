@@ -18,6 +18,9 @@ object DocxReader {
 private const val TWIP = 1f / 20f // points per twip
 private const val EMU = 1f / 12700f // points per EMU
 
+/** Kinds of w:docGrid that set lines on a grid (others only space letters out). */
+private val LINE_GRIDS = setOf("lines", "linesAndChars", "snapToChars")
+
 /** Word's built-in heading style names ("heading 1" … "heading 9"). */
 private val HEADING_STYLE = Regex("heading ([1-9])")
 
@@ -36,12 +39,15 @@ private data class PProps(
     val pageBreakBefore: Boolean? = null,
     val keepWords: Boolean? = null,
     val contextual: Boolean? = null,
+    val snapToGrid: Boolean? = null,
+    /** Tab stops by position (twips): what `w:val` says of each, "clear" for one taken away. */
+    val tabs: Map<Int, String> = emptyMap(),
 ) {
     infix fun over(base: PProps) = PProps(
         align ?: base.align, left ?: base.left, right ?: base.right, firstLine ?: base.firstLine,
         before ?: base.before, after ?: base.after, line ?: base.line, lineRule ?: base.lineRule,
         numId ?: base.numId, ilvl ?: base.ilvl, pageBreakBefore ?: base.pageBreakBefore, keepWords ?: base.keepWords,
-        contextual ?: base.contextual,
+        contextual ?: base.contextual, snapToGrid ?: base.snapToGrid, base.tabs + tabs,
     )
 }
 
@@ -124,6 +130,19 @@ private class Docx(private val parts: ZipParts) {
     private val numbering = parts.xml("word/numbering.xml")
     private val counters = mutableMapOf<String, IntArray>()
 
+    private val settings = parts.xml("word/settings.xml")
+    private val compat = settings?.child("w:compat")
+    private val defaultTab = (settings?.child("w:defaultTabStop")?.attr("w:val")?.toFiniteFloatOrNull() ?: 720f) * TWIP
+
+    /** Unless a (rare) compatibility setting says otherwise, Word leaves the larger of two paragraphs' spaces between them. */
+    private val mergesSpace = toggle(compat?.child("w:doNotUseHTMLParagraphAutoSpacing")) != true
+
+    /** Whether the line grid holds in tables too (set in documents made with a Korean Word). */
+    private val gridInTables = toggle(compat?.child("w:adjustLineHeightInTable")) == true
+
+    /** Distance of the page's line grid in points, 0 if it has none. */
+    private var lineGrid = 0f
+
     /** Relationship targets of the part being read (images and links resolve against it). */
     private var rels: Map<String, Pair<String, Boolean>> = emptyMap()
 
@@ -154,6 +173,8 @@ private class Docx(private val parts: ZipParts) {
         val section = body.child("w:sectPr") ?: body.findAll("w:sectPr").lastOrNull()
         rels = relsOf("word/document.xml")
         val docRels = rels
+        lineGrid = section?.child("w:docGrid")?.takeIf { it.attr("w:type") in LINE_GRIDS }
+            ?.attr("w:linePitch")?.toFiniteFloatOrNull()?.times(TWIP)?.takeIf { it >= 1f } ?: 0f
         val blocks = blocks(body)
 
         fun headerFooter(kind: String, type: String = "default"): List<OfficeBlock>? {
@@ -245,6 +266,17 @@ private class Docx(private val parts: ZipParts) {
             "atLeast" -> LineSpacing.AtLeast((line ?: 240f) * TWIP)
             else -> LineSpacing.Single((line ?: 240f) / 240f)
         }
+        val tabs = Tabs(
+            props.tabs.toSortedMap().mapNotNull { (at, kind) ->
+                when (kind) {
+                    "clear", "bar" -> null
+                    "right", "end", "decimal" -> TabStop(at * TWIP, Align.Right)
+                    "center" -> TabStop(at * TWIP, Align.Center)
+                    else -> TabStop(at * TWIP)
+                }
+            },
+            every = defaultTab,
+        )
         return segments.mapIndexed { i, runs ->
             Paragraph(
                 runs = runs,
@@ -260,6 +292,14 @@ private class Docx(private val parts: ZipParts) {
                 styleKey = styleId,
                 contextualSpacing = props.contextual == true,
                 label = if (i == 0) label else null,
+                labelEnd = when (level?.child("w:suff")?.attr("w:val")) {
+                    "space" -> " "
+                    "nothing" -> ""
+                    else -> "\t"
+                },
+                tabs = tabs,
+                lineGrid = if (props.snapToGrid == false || (tableDepth > 0 && !gridInTables)) 0f else lineGrid,
+                mergesSpace = mergesSpace,
                 markStyle = markR.toStyle(),
                 outlineLevel = if (i == 0) outlineLevel(pPr, styleId) else null,
             )
@@ -421,6 +461,9 @@ private class Docx(private val parts: ZipParts) {
     /** The style of the table whose cell is being read, if any. */
     private var tableStyle: String? = null
 
+    /** How many tables the block being read is inside of. */
+    private var tableDepth = 0
+
     private val defaultTableStyle = styles.values.firstOrNull { it.attr("w:type") == "table" && it.attr("w:default") == "1" }?.attr("w:styleId")
 
     private fun table(t: Element): Table {
@@ -497,7 +540,8 @@ private class Docx(private val parts: ZipParts) {
                 blocks = run {
                     val outside = tableStyle
                     tableStyle = styleId
-                    try { blocks(b.tc) } finally { tableStyle = outside }
+                    tableDepth++
+                    try { blocks(b.tc) } finally { tableStyle = outside; tableDepth-- }
                 },
                 fill = parseColor(tcPr?.child("w:shd")?.attr("w:fill")) ?: 0,
                 borders = Borders(
@@ -573,6 +617,10 @@ private class Docx(private val parts: ZipParts) {
             pageBreakBefore = toggle(pPr.child("w:pageBreakBefore")),
             keepWords = pPr.child("w:wordWrap")?.let { toggle(it) },
             contextual = toggle(pPr.child("w:contextualSpacing")),
+            snapToGrid = toggle(pPr.child("w:snapToGrid")),
+            tabs = pPr.child("w:tabs")?.all("w:tab").orEmpty().mapNotNull { t ->
+                t.attr("w:pos")?.toFiniteFloatOrNull()?.toInt()?.let { it to t.attr("w:val").orEmpty() }
+            }.toMap(),
         )
     }
 

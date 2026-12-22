@@ -185,6 +185,17 @@ class OfficeTest {
         sheets.close()
     }
 
+    /** A broken file's numbers: the tab stops after an indent far off the page are not counted out one by one. */
+    @Test(timeout = 20_000)
+    fun aTabAfterAHugeIndentIsLaidOut() {
+        for (indent in listOf("1000000000", "1e30", "3e38", "-1e30")) {
+            val doc = DocxReader.read(
+                docx("<w:p><w:pPr><w:ind w:left=\"$indent\"/></w:pPr><w:r><w:t>one</w:t><w:tab/><w:t>two</w:t></w:r></w:p>")
+            )
+            assertTrue(OfficeLayout.layOut(doc).pageCount >= 1)
+        }
+    }
+
     /** "Different first page" headers, and a logo floating at the header's right (Word's "behind text"). */
     @Test
     fun docxFirstPageHeaderAndFloatingPicture() {

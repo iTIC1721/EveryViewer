@@ -28,7 +28,6 @@ import com.tabpdf.doc.Thumbnails
 import com.tabpdf.doc.TocEntry
 import com.tabpdf.doc.awaitComplete
 import com.tabpdf.doc.guarded
-import com.tabpdf.doc.html.HtmlLayouts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import android.net.Uri
@@ -417,8 +416,6 @@ class TabsViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun replaceFile(id: String, file: OpenedFile) {
         viewModelScope.launch {
-            val html = current().tab(id)?.takeIf { it.format == FileFormat.Html && file.format == FileFormat.Html }
-            if (html != null) HtmlLayouts.follow(app, html.uri, file.uri)
             val s = current()
             val old = s.tab(id) ?: return@launch
             // Bumping the revision makes the viewer retry even when the same location was picked again.

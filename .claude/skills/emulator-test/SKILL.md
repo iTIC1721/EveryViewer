@@ -50,5 +50,6 @@ adb shell am start -n io.github.itic1721.everyviewer/com.tabpdf.MainActivity --e
 ## 5. 원본 프로그램과 조판 비교
 
 - docx 쪽 맞춤: 계측 테스트 `WordFitTest`가 `androidTest/assets/word-fit/`의 문서(Word로 만든 표)를 Word의 PDF 위치(`word.txt`)와 비교한다. 문서를 새로 만들려면 `powershell -File tools/word-fit.ps1` 후 `python tools/word-fit.py <출력 폴더>` (작성자 이름을 지워 자산으로 복사). 글꼴 치수를 바꾸면 `python tools/office-font-metrics.py`로 다시 만든다(이 PC에 설치된 글꼴 기준).
+- 줄 맞춤: 계측 테스트 `LineFitTest`가 `androidTest/assets/line-fit/`의 docx·pptx·html을 Word·PowerPoint·Edge의 줄 시작 위치(`lines.txt`)와 비교한다. 다시 만들려면 `powershell -File tools/line-fit.ps1 <폴더>` 후 `python tools/line-fit.py <폴더>`. HTML 비교는 WebView 92 이상에서만 돈다(Android 11 에뮬레이터는 건너뜀).
 - hwp: 한글로 같은 문서를 hwpx로도 저장해 두 파일을 RenderDump로 뽑으면 쪽마다 같아야 한다 (같은 모델로 옮기므로).
 - docx·hwpx 조판 비교: 원본을 Word·한글로 PDF로 만든 뒤(이 PC의 Office·한글 COM 자동화), 같은 파일을 `files/render-in/`에 복사하고 `adb shell am instrument -w -e class com.tabpdf.doc.RenderDump io.github.itic1721.everyviewer.test/androidx.test.runner.AndroidJUnitRunner`(앱이 지워지지 않게 단독 실행)로 `files/render-out/`에 쪽 PNG를 뽑아 나란히 본다. 한글의 PDF 내보내기는 전체가 약 16pt 어긋나므로 위치는 hwpx 안의 `Preview/PrvImage.png`로 확인한다. pptx는 PowerPoint COM의 `Slide.Export(경로, "PNG", 폭, 높이)`로 슬라이드마다 그림을 뽑아 비교한다. 사용자 견본 파일은 저장소에 넣지 않는다.
