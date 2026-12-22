@@ -50,8 +50,8 @@ def table(widths, rows):
     return f'<w:tbl><w:tblPr><w:tblW w:w="{sum(widths)}" w:type="dxa"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>{body}</w:tbl>'
 
 
-def save(folder, name, body):
-    page = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>'
+def save(folder, name, body, grid=''):
+    page = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>' + grid + '</w:sectPr>'
     with zipfile.ZipFile(os.path.join(folder, name), 'w', zipfile.ZIP_DEFLATED) as z:
         for path, text in (('[Content_Types].xml', TYPES), ('_rels/.rels', RELS), ('word/_rels/document.xml.rels', DOCUMENT_RELS),
                            ('word/settings.xml', SETTINGS), ('word/styles.xml', STYLES),
@@ -85,6 +85,11 @@ def main(folder):
     loose = '<w:wordWrap w:val="0"/>'
     body = ''.join(paragraph(t, props=loose, run=f'<w:spacing w:val="{s}"/>') for s in (0, -10, 10) for t in TEXT)
     save(folder, 'library-anywhere.docx', body)
+    # Pages full of text, whose last line may leave the space under its letters to the margin;
+    # on a line grid only half of it, the letters being in the middle.
+    body = ''.join(paragraph(f'{i + 1}. 세부 내용 Details', 'Heading1') + ''.join(paragraph(TEXT[(i + k) % 4] + ' ' + TEXT[(i + k + 1) % 4]) for k in range(8)) for i in range(8))
+    save(folder, 'library-pages.docx', body)
+    save(folder, 'library-pages-grid.docx', body, grid='<w:docGrid w:type="lines" w:linePitch="360"/>')
 
 
 main(sys.argv[1])
