@@ -438,8 +438,11 @@ class WebDocument private constructor(
 
     // ---- Loading ----
 
-    /** The file and how to hand it to the page: under its own origin, decoded as [charset] if the page doesn't say. */
-    private class Source(val uri: Uri, val charset: String?, val origin: String)
+    /**
+     * The file and how to hand it to the page: under its own origin, decoded as [charset] if the page
+     * doesn't say, with the PC fonts it names ([PcFonts.script]).
+     */
+    private class Source(val uri: Uri, val charset: String?, val fonts: String, val origin: String)
 
     /** The page's height in CSS px, and whether it has a dark look of its own (Android 13 on). */
     private class Info(val height: Float, val dark: Boolean) {
@@ -511,6 +514,8 @@ class WebDocument private constructor(
         /** Files read up to this size; the rest is left out. */
         const val MAX_BYTES = 64L * 1024 * 1024
 
+        private const val HEAD_BYTES = 256 * 1024
+
         private const val LOAD_TIMEOUT_MS = 20_000L
         private const val SETTLE_TIMEOUT_MS = 5_000L
         private const val TEXT_SLICE_MS = 40
@@ -524,18 +529,22 @@ class WebDocument private constructor(
          * the rest loads, as a browser does), or once a short one is laid out in full.
          */
         suspend fun open(context: Context, uri: Uri): Document {
-            val charset = withContext(Dispatchers.IO) { charsetFor(context, uri) }
+            val (charset, fonts) = withContext(Dispatchers.IO) {
+                val head = head(context, uri)
+                // Without the fonts the page still opens, its lines a little off.
+                charsetFor(head) to runCatching { PcFonts.script(TextDecoding.decode(head)) }.getOrDefault("")
+            }
             return try {
-                openOnce(context, uri, charset)
+                openOnce(context, uri, charset, fonts)
             } catch (e: Gone) {
                 // The page process ended while loading: likely one shared with a page that was just
                 // stopped (a script that never ended). Once more, in a new one.
-                openOnce(context, uri, charset)
+                openOnce(context, uri, charset, fonts)
             }
         }
 
-        private suspend fun openOnce(context: Context, uri: Uri, charset: String?): Document {
-            val source = Source(uri, charset, "https://p${UUID.randomUUID().toString().replace("-", "").take(16)}.invalid")
+        private suspend fun openOnce(context: Context, uri: Uri, charset: String?, fonts: String): Document {
+            val source = Source(uri, charset, fonts, "https://p${UUID.randomUUID().toString().replace("-", "").take(16)}.invalid")
             val (loaded, finished) = start(context, source, darkLook = false)
             try {
                 // Shown early only once a first page has loaded and something of it is drawn (some
@@ -576,13 +585,10 @@ class WebDocument private constructor(
             return FloatArray(count + 1) { it * PAGE_HEIGHT }
         }
 
-        /**
-         * The encoding to give the page when it declares none: none for a byte order mark or a
-         * `<meta charset>` (the WebView reads those), else as for text files (UTF-8, or a guess).
-         */
-        private fun charsetFor(context: Context, uri: Uri): String? {
-            val head = context.contentResolver.openInputStream(uri)?.use { input ->
-                val buffer = ByteArray(64 * 1024)
+        /** The start of the file: enough to tell its encoding and to hold its style sheet. */
+        private fun head(context: Context, uri: Uri): ByteArray =
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                val buffer = ByteArray(HEAD_BYTES)
                 var n = 0
                 while (n < buffer.size) {
                     val r = input.read(buffer, n, buffer.size - n)
@@ -591,6 +597,12 @@ class WebDocument private constructor(
                 }
                 buffer.copyOf(n)
             } ?: throw java.io.FileNotFoundException(uri.toString())
+
+        /**
+         * The encoding to give the page when it declares none: none for a byte order mark or a
+         * `<meta charset>` (the WebView reads those), else as for text files (UTF-8, or a guess).
+         */
+        private fun charsetFor(head: ByteArray): String? {
             if (TextDecoding.bom(head) != null) return null
             if (META_CHARSET.containsMatchIn(String(head, 0, min(head.size, 4096), Charsets.ISO_8859_1))) return null
             return TextDecoding.charsetOf(head).name()
@@ -641,7 +653,7 @@ class WebDocument private constructor(
                 // Before the page's own scripts: keeps count of the short timers they set, so the page
                 // is taken once they have run (content added a moment after loading).
                 if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-                    WebViewCompat.addDocumentStartJavaScript(view, START_JS, setOf("*"))
+                    WebViewCompat.addDocumentStartJavaScript(view, START_JS + "\n" + source.fonts, setOf("*"))
                 }
                 view.webChromeClient = Quiet
                 view.webViewClient = Client(context, source, finished, life)
