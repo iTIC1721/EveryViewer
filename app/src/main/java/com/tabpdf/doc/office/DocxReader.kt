@@ -18,6 +18,12 @@ object DocxReader {
 private const val TWIP = 1f / 20f // points per twip
 private const val EMU = 1f / 12700f // points per EMU
 
+/** The widest border there is, in eighths of a point (Word's own limit). */
+private const val MAX_BORDER_SIZE = 96f
+
+/** The most a paragraph's border may stand off its text, in points (Word's own limit). */
+private const val MAX_BORDER_SPACE = 31f
+
 /** Kinds of w:docGrid that set lines on a grid (others only space letters out). */
 private val LINE_GRIDS = setOf("lines", "linesAndChars", "snapToChars")
 
@@ -40,14 +46,23 @@ private data class PProps(
     val keepWords: Boolean? = null,
     val contextual: Boolean? = null,
     val snapToGrid: Boolean? = null,
-    /** Tab stops by position (twips): what `w:val` says of each, "clear" for one taken away. */
-    val tabs: Map<Int, String> = emptyMap(),
+    /** Tab stops by position (twips): what `w:val` says of each ("clear" for one taken away) and its leader. */
+    val tabs: Map<Int, Pair<String, Char?>> = emptyMap(),
+    val gapsLetters: Boolean? = null,
+    val gapsDigits: Boolean? = null,
+    val keepsPairs: Boolean? = null,
+    val keepsLines: Boolean? = null,
+    val keepsWithNext: Boolean? = null,
+    /** Lines around it by side ("w:top" …), null for one taken away, with their distance from the text. */
+    val borders: Map<String, Pair<Border, Float>?> = emptyMap(),
 ) {
     infix fun over(base: PProps) = PProps(
         align ?: base.align, left ?: base.left, right ?: base.right, firstLine ?: base.firstLine,
         before ?: base.before, after ?: base.after, line ?: base.line, lineRule ?: base.lineRule,
         numId ?: base.numId, ilvl ?: base.ilvl, pageBreakBefore ?: base.pageBreakBefore, keepWords ?: base.keepWords,
         contextual ?: base.contextual, snapToGrid ?: base.snapToGrid, base.tabs + tabs,
+        gapsLetters ?: base.gapsLetters, gapsDigits ?: base.gapsDigits,
+        keepsPairs ?: base.keepsPairs, keepsLines ?: base.keepsLines, keepsWithNext ?: base.keepsWithNext, base.borders + borders,
     )
 }
 
@@ -81,7 +96,7 @@ private data class RProps(
         kern ?: base.kern,
     )
 
-    fun toStyle(): TextStyle {
+    fun toStyle(halfSpaces: Boolean): TextStyle {
         val size = size ?: 10f
         return TextStyle(
             size = size,
@@ -99,6 +114,7 @@ private data class RProps(
             latinFont = latinFont,
             eastAsiaFont = eastAsiaFont,
             eastAsiaHint = eastAsiaHint == true,
+            halfSpaces = halfSpaces,
             kerning = kern != null && kern > 0f && size >= kern,
         )
     }
@@ -136,6 +152,9 @@ private class Docx(private val parts: ZipParts) {
 
     /** Unless a (rare) compatibility setting says otherwise, Word leaves the larger of two paragraphs' spaces between them. */
     private val mergesSpace = toggle(compat?.child("w:doNotUseHTMLParagraphAutoSpacing")) != true
+
+    /** Whether spaces beside Hangul are half a syllable wide (set by a Korean Word; other programs leave it out). */
+    private val halfSpaces = toggle(compat?.child("w:balanceSingleByteDoubleByteWidth")) == true
 
     /** Whether the line grid holds in tables too (set in documents made with a Korean Word). */
     private val gridInTables = toggle(compat?.child("w:adjustLineHeightInTable")) == true
@@ -175,7 +194,11 @@ private class Docx(private val parts: ZipParts) {
         val docRels = rels
         lineGrid = section?.child("w:docGrid")?.takeIf { it.attr("w:type") in LINE_GRIDS }
             ?.attr("w:linePitch")?.toFiniteFloatOrNull()?.times(TWIP)?.takeIf { it >= 1f } ?: 0f
-        val blocks = blocks(body)
+        val blocks = blocks(body).let {
+            // The document ends with a page break: an empty page follows.
+            if (pageBreakPending) it + Paragraph(emptyList(), pageBreakBefore = true) else it
+        }
+        pageBreakPending = false
 
         fun headerFooter(kind: String, type: String = "default"): List<OfficeBlock>? {
             val refs = section?.all("w:${kind}Reference").orEmpty()
@@ -240,6 +263,11 @@ private class Docx(private val parts: ZipParts) {
         return if (depth > 20) own else own over styleR(s.child("w:basedOn")?.attr("w:val"), depth + 1)
     }
 
+    /** A paragraph ended with a page break: the next block starts the page. */
+    private var pageBreakPending = false
+
+    private fun takePageBreak() = pageBreakPending.also { pageBreakPending = false }
+
     /** One paragraph, or several when it contains page breaks. */
     private fun paragraph(p: Element): List<Paragraph> {
         val pPr = p.child("w:pPr")
@@ -258,6 +286,12 @@ private class Docx(private val parts: ZipParts) {
         val segments = mutableListOf(mutableListOf<Run>())
         fun add(run: Run) = segments.last().add(run)
         collectRuns(p, paragraphR, null, ::add) { segments += mutableListOf<Run>() }
+        val startsPage = tableDepth == 0 && takePageBreak()
+        // Nothing after the paragraph's last page break: Word leaves its end on the page before, not an empty line on the next.
+        if (segments.size > 1 && segments.last().isEmpty()) {
+            segments.removeAt(segments.lastIndex)
+            pageBreakPending = tableDepth == 0
+        }
 
         val label = level?.let { label(numId, ilvl, it, (level.child("w:rPr")?.let(::rProps) ?: RProps()) over markR) }
         val line = props.line
@@ -267,16 +301,19 @@ private class Docx(private val parts: ZipParts) {
             else -> LineSpacing.Single((line ?: 240f) / 240f)
         }
         val tabs = Tabs(
-            props.tabs.toSortedMap().mapNotNull { (at, kind) ->
+            props.tabs.toSortedMap().mapNotNull { (at, tab) ->
+                val (kind, leader) = tab
                 when (kind) {
                     "clear", "bar" -> null
-                    "right", "end", "decimal" -> TabStop(at * TWIP, Align.Right)
-                    "center" -> TabStop(at * TWIP, Align.Center)
-                    else -> TabStop(at * TWIP)
+                    "right", "end", "decimal" -> TabStop(at * TWIP, Align.Right, leader)
+                    "center" -> TabStop(at * TWIP, Align.Center, leader)
+                    else -> TabStop(at * TWIP, leader = leader)
                 }
             },
             every = defaultTab,
         )
+        val frame = props.borders.takeIf { b -> b.values.any { it != null } }
+            ?.let { ParagraphFrame(it["w:left"], it["w:top"], it["w:right"], it["w:bottom"]) }
         return segments.mapIndexed { i, runs ->
             Paragraph(
                 runs = runs,
@@ -287,8 +324,15 @@ private class Docx(private val parts: ZipParts) {
                 spaceBefore = if (i == 0) props.before ?: 0f else 0f,
                 spaceAfter = if (i == segments.lastIndex) props.after ?: 0f else 0f,
                 lineSpacing = spacing,
-                pageBreakBefore = if (i == 0) props.pageBreakBefore == true else true,
+                pageBreakBefore = if (i == 0) startsPage || props.pageBreakBefore == true else true,
                 keepWords = props.keepWords ?: true,
+                breaksAtSpaces = true,
+                keepsPairs = props.keepsPairs ?: true,
+                keepsLines = props.keepsLines == true,
+                keepsWithNext = props.keepsWithNext == true && i == segments.lastIndex,
+                gapsLetters = props.gapsLetters ?: true,
+                gapsDigits = props.gapsDigits ?: true,
+                frame = frame,
                 styleKey = styleId,
                 contextualSpacing = props.contextual == true,
                 label = if (i == 0) label else null,
@@ -300,7 +344,7 @@ private class Docx(private val parts: ZipParts) {
                 tabs = tabs,
                 lineGrid = if (props.snapToGrid == false || (tableDepth > 0 && !gridInTables)) 0f else lineGrid,
                 mergesSpace = mergesSpace,
-                markStyle = markR.toStyle(),
+                markStyle = markR.toStyle(halfSpaces),
                 outlineLevel = if (i == 0) outlineLevel(pPr, styleId) else null,
             )
         }
@@ -337,7 +381,7 @@ private class Docx(private val parts: ZipParts) {
         val rPr = r.child("w:rPr")
         val props = (rPr?.let(::rProps) ?: RProps()) over styleR(rPr?.child("w:rStyle")?.attr("w:val")) over paragraphR
         if (props.hidden == true) return
-        val style = props.toStyle().let { if (link != null) it.copy(color = 0xFF0563C1.toInt(), underline = true) else it }
+        val style = props.toStyle(halfSpaces).let { if (link != null) it.copy(color = 0xFF0563C1.toInt(), underline = true) else it }
         val text = StringBuilder()
         fun flush() {
             if (text.isNotEmpty()) add(Run.Text(text.toString(), style, link))
@@ -438,7 +482,7 @@ private class Docx(private val parts: ZipParts) {
             }
         }
         if (format == "none" || text.isBlank()) return null
-        return Run.Text(text, props.toStyle())
+        return Run.Text(text, props.toStyle(halfSpaces))
     }
 
     private fun levelFormat(numId: String, ilvl: Int) =
@@ -467,6 +511,7 @@ private class Docx(private val parts: ZipParts) {
     private val defaultTableStyle = styles.values.firstOrNull { it.attr("w:type") == "table" && it.attr("w:default") == "1" }?.attr("w:styleId")
 
     private fun table(t: Element): Table {
+        val startsPage = tableDepth == 0 && takePageBreak()
         val tblPr = t.child("w:tblPr")
         val styleId = tblPr?.child("w:tblStyle")?.attr("w:val") ?: defaultTableStyle
         val styleBorders = style(styleId)?.child("w:tblPr")?.child("w:tblBorders")
@@ -505,6 +550,7 @@ private class Docx(private val parts: ZipParts) {
                 minHeight = (h?.attr("w:val")?.toFiniteFloatOrNull() ?: 0f) * TWIP,
                 exactHeight = h?.attr("w:hRule") == "exact",
                 repeats = toggle(trPr?.child("w:tblHeader")) == true,
+                keepWhole = toggle(trPr?.child("w:cantSplit")) == true,
             )
             // Word makes at most 63 columns; a crafted span of billions would make that many.
             var column = trPr?.child("w:gridBefore")?.attr("w:val")?.toIntOrNull()?.coerceIn(0, MAX_TABLE_COLUMNS) ?: 0
@@ -573,6 +619,7 @@ private class Docx(private val parts: ZipParts) {
                 "right", "end" -> Align.Right
                 else -> Align.Left
             },
+            pageBreakBefore = startsPage,
             bordersInRows = true,
         )
     }
@@ -580,7 +627,7 @@ private class Docx(private val parts: ZipParts) {
     private fun border(e: Element): Border? {
         val kind = e.attr("w:val") ?: return null
         if (kind == "nil" || kind == "none") return null
-        val width = (e.attr("w:sz")?.toFiniteFloatOrNull() ?: 4f) / 8f
+        val width = (e.attr("w:sz")?.toFiniteFloatOrNull() ?: 4f).coerceIn(0f, MAX_BORDER_SIZE) / 8f
         return Border(if (kind == "double") width * 3 else width, parseColor(e.attr("w:color")) ?: 0xFF000000.toInt())
     }
 
@@ -619,8 +666,24 @@ private class Docx(private val parts: ZipParts) {
             contextual = toggle(pPr.child("w:contextualSpacing")),
             snapToGrid = toggle(pPr.child("w:snapToGrid")),
             tabs = pPr.child("w:tabs")?.all("w:tab").orEmpty().mapNotNull { t ->
-                t.attr("w:pos")?.toFiniteFloatOrNull()?.toInt()?.let { it to t.attr("w:val").orEmpty() }
+                t.attr("w:pos")?.toFiniteFloatOrNull()?.toInt()?.let {
+                    it to (t.attr("w:val").orEmpty() to when (t.attr("w:leader")) {
+                        "dot" -> '.'
+                        "hyphen" -> '-'
+                        "underscore", "heavy" -> '_'
+                        "middleDot" -> '·'
+                        else -> null
+                    })
+                }
             }.toMap(),
+            gapsLetters = toggle(pPr.child("w:autoSpaceDE")),
+            gapsDigits = toggle(pPr.child("w:autoSpaceDN")),
+            keepsPairs = toggle(pPr.child("w:widowControl")),
+            keepsLines = toggle(pPr.child("w:keepLines")),
+            keepsWithNext = toggle(pPr.child("w:keepNext")),
+            borders = pPr.child("w:pBdr")?.children.orEmpty().associate { e ->
+                e.name to border(e)?.let { it to (e.attr("w:space")?.toFiniteFloatOrNull() ?: 0f).coerceIn(0f, MAX_BORDER_SPACE) }
+            },
         )
     }
 

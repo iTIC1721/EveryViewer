@@ -29,6 +29,19 @@ class FlowTest {
     }
 
     @Test
+    fun aBreakThatNeedsRoomBelowItIsUsedOnlyWhereThereIsThatRoom() {
+        // A row of a table keeps its cells' margin under the last line it leaves on the page.
+        val room = { y: Float -> if (y == 90f) 15f else 0f }
+        assertArrayEquals(floatArrayOf(0f, 60f, 150f), paginate(150f, floatArrayOf(30f, 60f, 90f, 120f), maxPage = 100f, room = room), 0f)
+    }
+
+    @Test
+    fun aPageEndsWhereTheDocumentWouldRatherNotBeforeALineIsCut() {
+        val pages = paginate(250f, floatArrayOf(240f), maxPage = 100f, tight = { floatArrayOf(40f, 80f, 120f, 160f, 200f, 240f) })
+        assertArrayEquals(floatArrayOf(0f, 80f, 160f, 250f), pages, 0f)
+    }
+
+    @Test
     fun emptyContentIsOnePage() {
         assertEquals(2, paginate(0f, FloatArray(0), maxPage = 100f).size)
     }

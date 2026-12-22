@@ -98,6 +98,8 @@ class OfficeLayout private constructor(private val unit: Float) {
                 // the page then running a little into its bottom margin.
                 savedEnds = body.pageEnds(),
                 overrun = min(frame.bodyHeight * 0.05f, (frame.height - frame.bodyTop - frame.bodyHeight) / 2),
+                room = body::roomBelow,
+                tight = body::tightBreaks,
             )
             val repeated = List(boundaries.size - 1) { i -> if (i == 0) null else body.repeatAt(boundaries[i]) }
             return SheetDocument(body.blocks.toList(), boundaries, frame, page.width, body.headings.toList(), repeated)
@@ -136,8 +138,16 @@ class OfficeLayout private constructor(private val unit: Float) {
                 block == Character.UnicodeBlock.CJK_UNIFIED_IDEOGRAPHS
         }
 
+        /** Where a line may break with [Paragraph.breaksAtSpaces], besides spaces: after these. */
+        private const val DASHES = "-–—"
+
         /** Set apart from the letters around them. */
-        private const val GAPS = " \t"
+        private const val GAPS = " \t\u205F"
+
+        /** The room Word leaves between two scripts: a space of its own kind, to be left out of searches and copies. */
+        private const val GAP_SPACE = '\u205F'
+        /** Lines are laid out without the letter spacing at their ends ([trimmedSpacing]). */
+        private val TRIMS_SPACING = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
 
         private const val WORD_JOINER = '⁠'
         private const val ZERO_WIDTH_SPACE = '​'
@@ -156,7 +166,11 @@ class OfficeLayout private constructor(private val unit: Float) {
                     // What the paragraph before already left, where the two spaces merge.
                     val left = if (block.mergesSpace && previous != null && !(previous.contextualSpacing && previous.styleKey == block.styleKey)) previous.spaceAfter else 0f
                     val before = if (sameStyle(previous)) 0f else (block.spaceBefore - left).coerceAtLeast(0f)
-                    paragraph(block, width, x, out, before, spaceAfter = !sameStyle(list.getOrNull(i + 1)))
+                    // Neighbours with the same lines around them stand in one frame.
+                    fun sameFrame(other: OfficeBlock?) = other is Paragraph && other.frame == block.frame &&
+                        other.indentLeft == block.indentLeft && other.indentRight == block.indentRight
+                    val frame = block.frame?.let { FrameLines(it, unit, top = !sameFrame(previous), bottom = !sameFrame(list.getOrNull(i + 1)), above = ((previous?.spaceAfter ?: 0f) + before) * unit) }
+                    paragraph(block, width, x, out, before, spaceAfter = !sameStyle(list.getOrNull(i + 1)), frame)
                 }
                 is Table -> {
                     if (block.pageBreakBefore) out.pageBreak()
@@ -205,7 +219,7 @@ class OfficeLayout private constructor(private val unit: Float) {
 
     // ---- Paragraphs ----
 
-    private fun paragraph(p: Paragraph, width: Float, x: Float, out: FlowBuilder, spaceBefore: Float, spaceAfter: Boolean) {
+    private fun paragraph(p: Paragraph, width: Float, x: Float, out: FlowBuilder, spaceBefore: Float, spaceAfter: Boolean, frame: FrameLines?) {
         if (p.pageBreakBefore) out.pageBreak()
         out.space(spaceBefore * unit)
         marks(p, out)
@@ -223,7 +237,12 @@ class OfficeLayout private constructor(private val unit: Float) {
         } else {
             0f
         }
-        out.add(ParagraphBlock(layout, trailing, floating(layout, width, left)), x + left)
+        frame?.topBlock(textWidth)?.let {
+            out.add(it, x + left)
+            out.keepWithNext()
+        }
+        out.add(ParagraphBlock(layout, trailing, floating(layout, width, left), frame, textWidth, p.keepsPairs, p.keepsLines), x + left)
+        if (p.keepsWithNext) out.keepWithNext()
         if (spaceAfter) out.space(p.spaceAfter * unit)
     }
 
@@ -316,7 +335,7 @@ class OfficeLayout private constructor(private val unit: Float) {
                         if (text.length == start) return
                         text.setSpan(RunStyleSpan(s, unit), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                     } else {
-                        appendInWordFonts(text, run.text, s, p.keepWords, after = nextLetter)
+                        appendInWordFonts(text, run.text, s, p, after = nextLetter)
                         if (text.length == start) return
                     }
                     sizes += s.size
@@ -389,6 +408,12 @@ class OfficeLayout private constructor(private val unit: Float) {
             text.setSpan(LeadingMarginSpan.Standard((p.firstLine * unit).roundToInt(), 0), 0, firstBreak, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
         }
         val lineWidth = width - trimmedSpacing(text)
+        val layoutWidth = ceil(lineWidth - 0.1f).toInt().coerceAtLeast(1)
+        // A layout is a whole number of units wide: its letters are made as much wider as it is, or a
+        // line would hold a word that just doesn't fit.
+        if (p.breaksAtSpaces && lineWidth > 1f) {
+            for (span in text.getSpans(0, text.length, RunStyleSpan::class.java)) span.stretch = layoutWidth / lineWidth
+        }
         p.tabs?.let { setTabStops(text, it, p, lineWidth, hanging, paint) }
         if (floats.isNotEmpty()) text.setSpan(FloatsSpan(floats), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         if (pageEnds.isNotEmpty()) text.setSpan(PageEndsSpan(pageEnds.toIntArray()), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
@@ -396,7 +421,7 @@ class OfficeLayout private constructor(private val unit: Float) {
         val mark = p.markStyle?.let { RunStyleSpan(it, unit, line = OfficeFonts.find(OfficeFonts.fontFor(' ', it))) }
         text.setSpan(LineHeightRule(p.lineSpacing, unit, hasObjects, mark, p.lineGrid * unit), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
 
-        return StaticLayout.Builder.obtain(text, 0, text.length, paint, ceil(lineWidth - 0.1f).toInt().coerceAtLeast(1))
+        return StaticLayout.Builder.obtain(text, 0, text.length, paint, layoutWidth)
             .setAlignment(
                 when (align) {
                     Align.Center -> Layout.Alignment.ALIGN_CENTER
@@ -424,32 +449,35 @@ class OfficeLayout private constructor(private val unit: Float) {
             if (inLine.isNotEmpty()) {
                 // The text layout measures stops from the line's own start.
                 val margin = if (start == 0) p.firstLine.coerceAtLeast(0f) * unit else hanging
-                val own = tabs.stops.map { it.position * unit - edge - margin to it.align } +
+                val own = tabs.stops.map { TabStop(it.position * unit - edge - margin, it.align, it.leader) } +
                     // The hanging indent is a stop too.
-                    if (hanging > 0f && start == 0) listOf(hanging to Align.Left) else emptyList()
-                val last = own.maxOfOrNull { it.first } ?: 0f
+                    if (hanging > 0f && start == 0) listOf(TabStop(hanging)) else emptyList()
+                val last = own.maxOfOrNull { it.position } ?: 0f
                 val room = width - margin
                 // Counted from the line's start: a broken file's huge indent must not make this endless.
                 val every = tabs.every * unit
                 val steps = if (every < 1f) emptyList() else generateSequence(every - (edge + margin) % every) { it + every }
                     .takeWhile { it < room }.filter { it > last }.toList()
-                val stops = (own + steps.map { it to Align.Left }).filter { it.first > 0f }.sortedBy { it.first }
+                val stops = (own + steps.map { TabStop(it) }).filter { it.position > 0f }.sortedBy { it.position }
                 fun measured(from: Int, to: Int) = if (to > from) Layout.getDesiredWidth(text, from, to, paint) else 0f
 
                 var x = measured(start, inLine[0])
+                val leaders = mutableListOf<Pair<Int, LeaderSpan>>()
                 val targets = inLine.mapIndexed { i, at ->
                     val next = measured(at + 1, inLine.getOrElse(i + 1) { end })
-                    val stop = stops.firstOrNull { it.first > x + 0.5f }
-                    val target = when (stop?.second) {
+                    val stop = stops.firstOrNull { it.position > x + 0.5f }
+                    val target = when (stop?.align) {
                         // A unit short, so that text ending at the line's end isn't wrapped for the rounding.
-                        Align.Right -> max(x + 1f, min(stop.first, room) - next - 1f)
-                        Align.Center -> max(x + 1f, min(stop.first - next / 2, room - next - 1f))
-                        else -> stop?.first ?: (x + 1f)
+                        Align.Right -> max(x + 1f, min(stop.position, room) - next - 1f)
+                        Align.Center -> max(x + 1f, min(stop.position - next / 2, room - next - 1f))
+                        else -> stop?.position ?: (x + 1f)
                     }
+                    stop?.leader?.let { leaders += at to LeaderSpan(it, target - x) }
                     x = target + next
                     target
                 }
-                val used = if (x <= room) targets else stops.filter { it.second == Align.Left }.map { it.first }
+                val used = if (x <= room) targets else stops.filter { it.align == Align.Left }.map { it.position }
+                if (x <= room) for ((at, leader) in leaders) text.setSpan(leader, at, at + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 for (t in used) {
                     text.setSpan(TabStopSpan.Standard(t.roundToInt()), start, end, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
                 }
@@ -464,7 +492,7 @@ class OfficeLayout private constructor(private val unit: Float) {
      * lines would get.
      */
     private fun trimmedSpacing(text: Spanned): Float {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return 0f
+        if (!TRIMS_SPACING) return 0f
         var sum = 0f
         var letters = 0
         for (eastAsian in listOf(true, false)) {
@@ -481,14 +509,15 @@ class OfficeLayout private constructor(private val unit: Float) {
         return if (letters > 0) sum / letters else 0f
     }
 
-    private fun appendLetters(text: SpannableStringBuilder, letters: CharSequence, keepWords: Boolean, officeBreaks: Boolean = false) {
+    private fun appendLetters(text: SpannableStringBuilder, letters: CharSequence, keepWords: Boolean, officeBreaks: Boolean = false, atSpaces: Boolean = false) {
         for (c in letters) {
             val last = text.lastOrNull()
-            if (keepWords && last != null && isCjk(last) && isCjk(c)) text.append(WORD_JOINER)
+            if (keepWords && last != null && if (atSpaces) !mayBreakBetween(last, c) else isCjk(last) && isCjk(c)) text.append(WORD_JOINER)
             // Office may end a line at any space (Unicode keeps a space with a closing mark after it)
             // and after a hyphen inside a word.
             if (officeBreaks && last == ' ' && c in NO_BREAK_BEFORE) text.append(ZERO_WIDTH_SPACE)
-            if (officeBreaks && last == '-' && c.isLetterOrDigit() && text.getOrNull(text.length - 2)?.isLetterOrDigit() == true) text.append(ZERO_WIDTH_SPACE)
+            if (atSpaces && last != null && last in DASHES && c !in DASHES && c !in NO_BREAK_BEFORE && !c.isWhitespace()) text.append(ZERO_WIDTH_SPACE)
+            if (officeBreaks && !atSpaces && last == '-' && c.isLetterOrDigit() && text.getOrNull(text.length - 2)?.isLetterOrDigit() == true) text.append(ZERO_WIDTH_SPACE)
             // After a closing quote too, where words may be broken (Unicode can't tell it from an opening one).
             if (officeBreaks && !keepWords && last == '"' && isCjk(c) && text.getOrNull(text.length - 2)?.isWhitespace() == false) text.append(ZERO_WIDTH_SPACE)
             text.append(c)
@@ -496,45 +525,86 @@ class OfficeLayout private constructor(private val unit: Float) {
     }
 
     /**
+     * Whether Word may end a line between [a] and [b] where it breaks at spaces only: beside a
+     * space and after a dash (measured). Between two Latin letters no line ends anyway: also true,
+     * so that nothing is put between them.
+     */
+    private fun mayBreakBetween(a: Char, b: Char): Boolean =
+        a.isWhitespace() || b.isWhitespace() || (a in DASHES && b !in DASHES && b !in NO_BREAK_BEFORE) || a == WORD_JOINER || a == ZERO_WIDTH_SPACE || a == '￼' ||
+            (a.isLetterOrDigit() && b.isLetterOrDigit() && !isCjk(a) && !isCjk(b))
+
+    /** Sets a letter apart from the one before it if they are of two scripts ([Paragraph.gapsLetters]). */
+    private fun appendGap(text: SpannableStringBuilder, last: Char, next: Char, p: Paragraph) {
+        if (!OfficeFonts.isScriptChange(last, next, p.gapsLetters, p.gapsDigits)) return
+        val before = text.getSpans(text.length - 1, text.length, RunStyleSpan::class.java).firstOrNull() ?: return
+        // A real space made that wide: a line that ends there leaves it out, as Word does. (A span
+        // that replaces a letter would let the line end on both sides of it, joiners or not.)
+        val start = text.length
+        text.append(GAP_SPACE)
+        val style = before.style.copy(letterSpacing = 0f)
+        val fit = widthFit(text, start, style, before.line?.scriptGap(style.bold) ?: DEFAULT_SCRIPT_GAP)
+        text.setSpan(RunStyleSpan(style, unit, fit, before.line), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        if (p.keepWords) text.append(WORD_JOINER)
+    }
+
+    /**
      * [letters] in [style], in pieces of one Word font each (Latin and Hangul may differ) and cut
      * at spaces, each piece spaced out or in to the width it has in Word. Lines then break where
      * Word breaks them though the system font draws them.
      */
-    private fun appendInWordFonts(text: SpannableStringBuilder, letters: String, style: TextStyle, keepWords: Boolean, after: Char?) {
+    private fun appendInWordFonts(text: SpannableStringBuilder, letters: String, style: TextStyle, p: Paragraph, after: Char?) {
         val before = text.lastOrNull { it != WORD_JOINER && it != ZERO_WIDTH_SPACE }
         var i = 0
         while (i < letters.length) {
             val name = OfficeFonts.fontFor(letters[i], style)
             var j = i + 1
-            if (letters[i] !in GAPS) while (j < letters.length && letters[j] !in GAPS && OfficeFonts.fontFor(letters[j], style) == name) j++
+            if (letters[i] !in GAPS) while (
+                j < letters.length && letters[j] !in GAPS && OfficeFonts.fontFor(letters[j], style) == name &&
+                OfficeFonts.isEastAsian(letters[j - 1]) == OfficeFonts.isEastAsian(letters[j])
+            ) j++
+            (letters.getOrNull(i - 1) ?: before)?.let { if (text.isNotEmpty()) appendGap(text, it, letters[i], p) }
             val halfSpace = if (style.halfSpaces && letters[i] == ' ' && OfficeFonts.isHalfSpace(letters.getOrNull(i - 1) ?: before, letters.getOrNull(i + 1) ?: after)) {
                 OfficeFonts.halfSpace(style)
             } else {
                 null
             }
             val start = text.length
-            appendLetters(text, letters.subSequence(i, j), keepWords, officeBreaks = true)
+            appendLetters(text, letters.subSequence(i, j), p.keepWords, officeBreaks = true, atSpaces = p.breaksAtSpaces)
             val font = OfficeFonts.find(name)
             val pieceStyle = if (name != null) style.copy(font = fontKind(name)) else style
-            val fit = when {
-                halfSpace != null -> widthFit(text, start, pieceStyle, halfSpace)
-                font != null -> font.width(letters.substring(i, j), style.bold, style.kerning)
-                    ?.let { widthFit(text, start, pieceStyle, it) } ?: 0f
-                else -> 0f
+            val ems = halfSpace ?: font?.width(letters.substring(i, j), style.bold, style.kerning)
+            // A Latin word is made wider or narrower rather than spaced where the spacing at a
+            // line's ends doesn't count ([trimmedSpacing] can only guess how much that is).
+            val scale = if (ems != null && TRIMS_SPACING && style.letterSpacing == 0f && letters[i].isLetterOrDigit() && !OfficeFonts.isEastAsian(letters[i])) {
+                widthScale(text, start, pieceStyle, ems)
+            } else {
+                1f
             }
-            text.setSpan(RunStyleSpan(pieceStyle, unit, fit, font), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            val scaled = if (scale == 1f) pieceStyle else pieceStyle.copy(scaleX = pieceStyle.scaleX * scale)
+            val fit = if (ems == null || scale != 1f) 0f else widthFit(text, start, pieceStyle, ems)
+            text.setSpan(RunStyleSpan(scaled, unit, fit, font), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             i = j
         }
     }
 
     private val measurePaint = TextPaint()
 
+    private fun paintFor(style: TextStyle) = measurePaint.apply {
+        reset()
+        flags = FLOW_PAINT_FLAGS
+        RunStyleSpan(style, unit).updateMeasureState(this)
+    }
+
+    /** How much wider letters make text[start…] [ems] wide; 1 if they would look pressed or stretched. */
+    private fun widthScale(text: CharSequence, start: Int, style: TextStyle, ems: Float): Float {
+        val paint = paintFor(style)
+        val natural = paint.getRunAdvance(text, start, text.length, start, text.length, false, text.length)
+        return if (natural <= 0f) 1f else (ems * paint.textSize * style.scaleX / natural).takeIf { it in 0.88f..1.12f } ?: 1f
+    }
+
     /** Letter spacing (ems) that makes text[start…] [ems] wide. */
     private fun widthFit(text: CharSequence, start: Int, style: TextStyle, ems: Float): Float {
-        val paint = measurePaint
-        paint.reset()
-        paint.flags = FLOW_PAINT_FLAGS
-        RunStyleSpan(style, unit).updateMeasureState(paint)
+        val paint = paintFor(style)
         // Advances as laid out (measureText rounds up, a lot at these sizes).
         fun width() = paint.getRunAdvance(text, start, text.length, start, text.length, false, text.length)
         paint.letterSpacing = 0f
@@ -580,6 +650,7 @@ class OfficeLayout private constructor(private val unit: Float) {
         override val repeatedTop: Float
         override val pageEnds: FloatArray
         private val bordersInRows = table.bordersInRows
+        private val keepWhole = table.rows.map { it.keepWhole }
 
         init {
             val natural = if (table.columns.any { it <= 0f }) fittedColumns(table, available).toList() else table.columns.map { it * unit }
@@ -594,7 +665,7 @@ class OfficeLayout private constructor(private val unit: Float) {
                 return columnLefts[to] - columnLefts[from]
             }
             cells = table.cells.map { c ->
-                val inner = (spanWidth(c) - (c.padding.left + c.padding.right) * unit + borderGain(c)).coerceAtLeast(unit)
+                val inner = (spanWidth(c) - textLeft(c) - inset(c.padding.right, c.borders.right)).coerceAtLeast(unit)
                 c to stack(c.blocks, inner)
             }
             val rowCount = max(table.rows.size, (table.cells.maxOfOrNull { it.row + it.rowSpan } ?: 0))
@@ -626,9 +697,9 @@ class OfficeLayout private constructor(private val unit: Float) {
             }
             rowTops = FloatArray(rowCount + 1).also { for (i in 0 until rowCount) it[i + 1] = it[i] + rowHeights[i] }
             height = rowTops[rowCount]
-            breaks = splitPoints()
             val headingRows = table.rows.takeWhile { it.repeats }.size.coerceAtMost(rowCount - 1)
             repeatedTop = rowTops[headingRows.coerceAtLeast(0)].takeIf { headingRows > 0 } ?: 0f
+            breaks = splitPoints(tight = false)
             // A page Word ended before a cell's first line ended at the top of its row.
             pageEnds = cells.flatMap { (c, content) ->
                 content.pageEnds.map { if (it <= 0.5f) rect(c).top else contentTop(c, content) + it }
@@ -636,15 +707,14 @@ class OfficeLayout private constructor(private val unit: Float) {
         }
 
         /**
-         * Word measures a cell's margins from the inside of its side lines, not their middle
-         * (measured: the text starts and may end half a line further out).
+         * How far from the middle of its side line a cell's text stays: Word keeps the margin, or
+         * half the line where that is wider (measured).
          */
-        private fun borderGain(c: TableCell): Float =
-            if (bordersInRows) ((c.borders.left?.width ?: 0f) + (c.borders.right?.width ?: 0f)) / 2 * unit else 0f
+        private fun inset(margin: Float, border: Border?): Float =
+            (if (bordersInRows) max(margin, (border?.width ?: 0f) / 2) else margin) * unit
 
         /** Where a cell's text starts across it. */
-        private fun textLeft(c: TableCell): Float =
-            c.padding.left * unit - if (bordersInRows) (c.borders.left?.width ?: 0f) / 2 * unit else 0f
+        private fun textLeft(c: TableCell): Float = inset(c.padding.left, c.borders.left)
 
         /** Where a cell's content starts (after padding and vertical alignment). */
         private fun contentTop(c: TableCell, content: StackBlock): Float {
@@ -662,22 +732,35 @@ class OfficeLayout private constructor(private val unit: Float) {
          * Where a page may end: between rows, and inside a row (as both editors split a tall row
          * across pages) wherever no cell has a line of text cut in half.
          */
-        private fun splitPoints(): FloatArray {
+        private fun splitPoints(tight: Boolean): FloatArray {
+            // Rows repeated on every page are not left alone at the foot of one (Word).
+            val headingsAlone = if (bordersInRows && !tight) repeatedTop + 0.5f else 0f
+            fun lineEnds(content: StackBlock) = if (tight) content.tightBreaks else content.breaks
             val candidates = (rowTops.toList() + cells.flatMap { (c, content) ->
                 val top = contentTop(c, content)
-                content.breaks.map { top + it } + listOf(top, top + content.height)
-            }).filter { it > 0f && it < height }.distinct().sorted()
+                lineEnds(content).map { top + it } + listOf(top, top + content.height)
+            }).filter { it > headingsAlone && it < height }.distinct().sorted()
             return candidates.filter { y ->
                 val covering = cells.filter { (c, _) -> rect(c).let { y > it.top && y < it.bottom } }
                 val noLineCut = covering.all { (c, content) ->
                     val top = contentTop(c, content)
                     y <= top + 0.5f || y >= top + content.height - 0.5f ||
-                        content.breaks.any { abs(top + it - y) < 0.5f }
+                        lineEnds(content).any { abs(top + it - y) < 0.5f }
                 }
                 // Splitting a row before any of its text would leave just an empty strip of it behind.
                 val textAbove = covering.isEmpty() || covering.any { (c, content) -> content.height > 0f && y > contentTop(c, content) + 0.5f }
-                noLineCut && textAbove
+                // Nor, in Word, after all of it: a row whose last line fits but not the margin under it goes to the next page.
+                val textBelow = !bordersInRows || covering.isEmpty() || covering.any { (c, content) -> y < contentTop(c, content) + content.height - 0.5f }
+                val whole = !tight && covering.any { (c, _) -> c.rowSpan == 1 && keepWhole.getOrElse(c.row) { false } }
+                noLineCut && textAbove && textBelow && !whole
             }.toFloatArray()
+        }
+
+        override val tightBreaks: FloatArray by lazy { splitPoints(tight = true) }
+
+        /** Word keeps the cells' margin and line under the last line it leaves on a page. */
+        override fun roomBelow(y: Float): Float = if (!bordersInRows) 0f else {
+            cells.maxOfOrNull { (c, _) -> if (rect(c).let { y > it.top + 0.5f && y < it.bottom - 0.5f }) (c.padding.bottom + (c.borders.bottom?.width ?: 0f)) * unit else 0f } ?: 0f
         }
 
         private fun rect(c: TableCell): RectF {
@@ -780,22 +863,121 @@ class OfficeLayout private constructor(private val unit: Float) {
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.SQUARE }
 }
 
+/** What Word leaves between two scripts after a letter of an unknown font, in ems. */
+private const val DEFAULT_SCRIPT_GAP = 0.25f
+
+/** More dots than a tab ever takes: a broken file's font size could ask for any number. */
+private const val MAX_LEADERS = 2000
+
+/** Marks a tab whose room, [width] flow units, is filled with [letter]s. */
+private class LeaderSpan(val letter: Char, val width: Float)
+
+/**
+ * The lines around a paragraph ([ParagraphFrame]); [top] and [bottom]: those ends of the frame are
+ * this paragraph's, not a neighbour's. [above]: the space up to that neighbour, for the side lines.
+ */
+private class FrameLines(private val frame: ParagraphFrame, private val unit: Float, private val top: Boolean, private val bottom: Boolean, private val above: Float) {
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    private fun height(side: Pair<Border, Float>?) = side?.let { (it.first.width + it.second) * unit } ?: 0f
+
+    /** The room the bottom line takes under the text. */
+    val bottomHeight = if (bottom) height(frame.bottom) else 0f
+
+    /** The top line, as a block of its own over the text's; null if there is none. */
+    fun topBlock(width: Float): FlowBlock? = frame.top?.takeIf { top }?.let { side ->
+        object : FlowBlock() {
+            override val height = height(side)
+            override fun draw(canvas: Canvas) {
+                across(canvas, side.first, 0f, width)
+                sides(canvas, 0f, height, width)
+            }
+        }
+    }
+
+    fun draw(canvas: Canvas, width: Float, height: Float) {
+        frame.bottom?.takeIf { bottom }?.let { across(canvas, it.first, height - it.first.width * unit, width) }
+        sides(canvas, if (top) 0f else -above, height, width)
+    }
+
+    private fun across(canvas: Canvas, border: Border, y: Float, width: Float) =
+        rect(canvas, border, -reach(frame.left), y, width + reach(frame.right), y + border.width * unit)
+
+    private fun sides(canvas: Canvas, from: Float, to: Float, width: Float) {
+        frame.left?.let { rect(canvas, it.first, -reach(it), from, -reach(it) + it.first.width * unit, to) }
+        frame.right?.let { rect(canvas, it.first, width + reach(it) - it.first.width * unit, from, width + reach(it), to) }
+    }
+
+    /** How far outside the text's edge the frame goes on a side. */
+    private fun reach(side: Pair<Border, Float>?) = (FRAME_MARGIN * unit) + height(side)
+
+    private fun rect(canvas: Canvas, border: Border, left: Float, top: Float, right: Float, bottom: Float) {
+        paint.color = DocLook.pick(border.color, border.darkColor)
+        // As thin as other borders get ([OfficeLayout]'s), so that it stays visible.
+        val least = 0.9f
+        canvas.drawRect(left, top, max(right, left + least), max(bottom, top + least), paint)
+    }
+}
+
+/** What Word leaves between a paragraph's text and its side borders besides the space they ask for, in points (measured). */
+private const val FRAME_MARGIN = 1.5f
+
 /** A paragraph; [trailingSpace] is the line spacing under its last line (Hangul puts it below the text). */
-private class ParagraphBlock(layout: StaticLayout, val trailingSpace: Float, private val floating: List<FloatingPicture> = emptyList()) : TextBlock(layout) {
+private class ParagraphBlock(
+    layout: StaticLayout,
+    val trailingSpace: Float,
+    private val floating: List<FloatingPicture> = emptyList(),
+    private val frame: FrameLines? = null,
+    private val width: Float = 0f,
+    private val keepsPairs: Boolean = false,
+    private val keepsLines: Boolean = false,
+) : TextBlock(layout) {
     override fun draw(canvas: Canvas) {
         for (f in floating) if (f.behind) f.picture.drawIn(canvas, f.rect)
         super.draw(canvas)
+        drawLeaders(canvas)
+        frame?.draw(canvas, width, height)
         for (f in floating) if (!f.behind) f.picture.drawIn(canvas, f.rect)
     }
 
+    /** Fills tabs that ask for it, from the right as Word does, so that the dots of all lines stand under each other. */
+    private fun drawLeaders(canvas: Canvas) {
+        val text = layout.text as? Spanned ?: return
+        for (leader in text.getSpans(0, text.length, LeaderSpan::class.java)) {
+            val at = text.getSpanStart(leader)
+            val paint = TextPaint(layout.paint)
+            val style = text.getSpans(at, at + 1, RunStyleSpan::class.java).firstOrNull()
+            style?.updateDrawState(paint)
+            text.getSpans(at, at + 1, ForegroundColorSpan::class.java).firstOrNull()?.updateDrawState(paint)
+            paint.letterSpacing = 0f
+            val letter = leader.letter.toString()
+            // (measureText rounds up.)
+            val natural = paint.getRunAdvance(letter, 0, 1, 0, 1, false, 1)
+            // As close as they stand in the Word font.
+            val step = style?.line?.advance(leader.letter, style.style.bold)?.let { it * style.size } ?: natural
+            paint.letterSpacing = (step - natural) / (paint.textSize * paint.textScaleX)
+            val count = if (step > 0f) (leader.width / step).toInt().coerceAtMost(MAX_LEADERS) - 1 else 0
+            if (count <= 0) continue
+            val line = layout.getLineForOffset(at)
+            val end = layout.getPrimaryHorizontal(at) + leader.width
+            canvas.drawText(letter.repeat(count), end - count * step, layout.getLineBaseline(line).toFloat(), paint)
+        }
+    }
+
     /** The height before rounding the lines to whole units, which would add up over a page. */
-    override val height: Float = layout.height + ((layout.text as? Spanned)?.let { t ->
+    override val height: Float = (frame?.bottomHeight ?: 0f) + layout.height + ((layout.text as? Spanned)?.let { t ->
         t.getSpans(0, t.length, LineHeightRule::class.java).firstOrNull()?.unrounded(layout.height)
     } ?: 0f)
 
     /** Between the lines, before rounding: a line that misses the page's end by a hair goes to the next, as in Word. */
-    override val breaks: FloatArray = (layout.text as? Spanned)?.getSpans(0, layout.text.length, LineHeightRule::class.java)?.firstOrNull().let { rule ->
+    override val tightBreaks: FloatArray = (layout.text as? Spanned)?.getSpans(0, layout.text.length, LineHeightRule::class.java)?.firstOrNull().let { rule ->
         FloatArray((layout.lineCount - 1).coerceAtLeast(0)) { i -> layout.getLineTop(i + 1).let { rule?.exactBottoms?.get(it) ?: it.toFloat() } }
+    }
+
+    override val breaks: FloatArray = when {
+        keepsLines -> FloatArray(0)
+        keepsPairs -> tightBreaks.drop(1).dropLast(1).toFloatArray()
+        else -> tightBreaks
     }
 
     override val pageEnds: FloatArray = (layout.text as? Spanned)?.let { t ->
@@ -821,6 +1003,9 @@ class RunStyleSpan internal constructor(
     /** The Word font whose line height the text takes ([LineSpacing.Single]). */
     internal val line: OfficeFont? = null,
 ) : MetricAffectingSpan() {
+    /** Made this much wider ([OfficeLayout]: for a layout as much wider than its lines should be). */
+    var stretch = 1f
+
     val size get() = style.size * unit
 
     /** The letter spacing it is drawn with, in flow units. */
@@ -841,7 +1026,7 @@ class RunStyleSpan internal constructor(
         paint.textSize = size * if (small) SMALL_SCRIPT else 1f
         if (style.superscript) paint.baselineShift -= (size * 0.35f).roundToInt()
         if (style.subscript) paint.baselineShift += (size * 0.15f).roundToInt()
-        paint.textScaleX = style.scaleX
+        paint.textScaleX = style.scaleX * stretch
         paint.letterSpacing = style.letterSpacing + fit
     }
 }
