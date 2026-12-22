@@ -1,6 +1,6 @@
 # <img src="docs/images/icon.png" width="44" alt="" align="top"> EveryViewer
 
-![version](https://img.shields.io/badge/version-1.2.0-blue)
+![version](https://img.shields.io/badge/version-1.2.1-blue)
 ![minSdk](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
@@ -96,7 +96,7 @@ Windows에서는 `gradlew.bat`을 씁니다.
 | PDF | Android `PdfRenderer`. 권한 없는 격리 프로세스에서 실행 |
 | 필기 | [Jetpack Ink](https://developer.android.com/jetpack/androidx/releases/ink) |
 | 마크다운 | [commonmark-java](https://github.com/commonmark/commonmark-java)와 GFM 확장 |
-| HTML | 기기의 WebView로 조판·그림 (androidx.webkit). WebView가 없거나 1.2.0 전에 필기를 넣은 파일은 [jsoup](https://jsoup.org/)으로 해석하고 CSS 적용과 조판은 직접 |
+| HTML | 기기의 WebView로 조판·그림 (androidx.webkit). WebView가 없는 기기에서는 [jsoup](https://jsoup.org/)으로 해석하고 CSS 적용과 조판은 직접 |
 | hwp | [hwplib](https://github.com/neolord0/hwplib)로 읽은 뒤 hwpx와 같은 모델·조판 |
 | HTML 안의 SVG (직접 해석할 때) | 페이지 CSS를 앱이 먼저 적용한 뒤 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)로 그림 (격리 프로세스) |
 | 인코딩 판별 | [juniversalchardet](https://github.com/albfernandez/juniversalchardet) |

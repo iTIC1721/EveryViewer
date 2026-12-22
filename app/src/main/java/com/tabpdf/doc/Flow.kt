@@ -36,6 +36,18 @@ abstract class FlowBlock {
     /** Offsets inside the block where a page may end (between lines), ascending, in (0, height). */
     open val breaks: FloatArray get() = NO_BREAKS
 
+    /** Where a page may end when none of [breaks] will do: also where the document would rather not. */
+    open val tightBreaks: FloatArray get() = breaks
+
+    /**
+     * How much of the page a page ending at [y] in the block, or at its end, still needs below it
+     * (a cell's margin); negative: how much above [y] is only space, which may run past the page's end.
+     */
+    open fun roomBelow(y: Float): Float = 0f
+
+    /** The most [roomBelow] lets a page run past its end. */
+    open val overhang: Float get() = 0f
+
     abstract fun draw(canvas: Canvas)
 
     /** Web link at ([x], [y]) in block coordinates. */
@@ -136,7 +148,18 @@ class FlowBuilder {
         anchors.putIfAbsent(id, y)
     }
 
+    /** Where a page should not end, from … to ([keepWithNext]). */
+    private val kept = mutableListOf<ClosedFloatingPointRange<Float>>()
+    private var keepFrom: Float? = null
+
+    /** The block just added stays on one page with the next, if it can. */
+    fun keepWithNext() {
+        keepFrom = placed.lastOrNull()?.bottom
+    }
+
     fun add(block: FlowBlock, x: Float = 0f) {
+        keepFrom?.let { kept += it..y }
+        keepFrom = null
         placed += Placed(block, x, y)
         y += block.height
     }
@@ -151,13 +174,33 @@ class FlowBuilder {
     }
 
     /** Every place a page may end: between blocks, or between lines or rows inside one. */
-    fun breaks(): FloatArray = buildList {
+    fun breaks(): FloatArray {
+        val all = ends { it.breaks }
+        if (kept.isEmpty()) return all
+        // Both run down the document.
+        var k = 0
+        return all.filter { y ->
+            while (k < kept.size && kept[k].endInclusive < y) k++
+            k >= kept.size || y < kept[k].start
+        }.toFloatArray()
+    }
+
+    /** [breaks] and the places the document would rather not have a page end. */
+    fun tightBreaks(): FloatArray = ends { it.tightBreaks }
+
+    private fun ends(of: (FlowBlock) -> FloatArray): FloatArray = buildList {
         for (p in placed) {
             add(p.y)
-            p.block.breaks.forEach { add(p.y + it) }
+            of(p.block).forEach { add(p.y + it) }
             add(p.bottom)
         }
     }.distinct().sorted().toFloatArray()
+
+    /** The room a page ending at [y] needs below it ([FlowBlock.roomBelow]). */
+    fun roomBelow(y: Float): Float = placed.firstOrNull { y > it.y + 0.5f && y <= it.bottom }?.let { it.block.roomBelow(y - it.y) } ?: 0f
+
+    /** The most [roomBelow] lets a page run past its end. */
+    val overhang: Float get() = placed.maxOfOrNull { it.block.overhang } ?: 0f
 
     fun pageBreaks(): FloatArray = forced.toFloatArray()
 
@@ -215,6 +258,12 @@ fun paginate(
     savedEnds: FloatArray = FloatArray(0),
     /** How far a page may run past [maxPage] to end where the saving program ended it. */
     overrun: Float = 0f,
+    /** The room a page ending at a position needs below it; negative if it may run past its end by that much. */
+    room: ((Float) -> Float)? = null,
+    /** The most [room] lets a page run past its end. */
+    overhang: Float = 0f,
+    /** Where a page may end when none of [breaks] is on it. */
+    tight: (() -> FloatArray)? = null,
 ): FloatArray {
     // Sizes from a crafted file (endless, not a number) would make pages that never end.
     if (!total.isFinite() || !maxPage.isFinite() || maxPage <= 0f) throw java.io.IOException("Bad layout")
@@ -227,10 +276,11 @@ fun paginate(
         // The saving program's page end, unless it is far from this layout's (an old or foreign mark).
         val saved = savedEnds.firstOrNull { it > top + 0.5f }
             ?.takeIf { it < total && it <= limit + overrun && it >= top + (limit - top) / 2 && (pageBreak == null || it <= pageBreak) }
-        if (pageBreak == null && saved == null && total <= limit) break
+        if (pageBreak == null && saved == null && (total <= limit || total <= limit + overhang && total + (room?.invoke(total) ?: 0f) <= limit)) break
         val end = saved ?: pageBreak
-            ?: lastBreakIn(breaks, top + maxPage / 2, limit)
-            ?: lastBreakIn(breaks, top, limit)
+            ?: lastBreakIn(breaks, top + maxPage / 2, limit, room, overhang)
+            ?: lastBreakIn(breaks, top, limit, room, overhang)
+            ?: tight?.invoke()?.let { lastBreakIn(it, top + maxPage / 2, limit) ?: lastBreakIn(it, top, limit) }
             ?: limit
         // The space skipped belongs to the page before (drawn blank, past its bottom margin).
         top = nextStart?.invoke(end)?.coerceIn(end, total) ?: end
@@ -254,15 +304,16 @@ fun pageAt(boundaries: FloatArray, y: Float): Pair<Int, Float> {
     return i to ((y - boundaries[i]) / height).coerceIn(0f, 1f)
 }
 
-/** The last break in (from, to], or null. */
-private fun lastBreakIn(breaks: FloatArray, from: Float, to: Float): Float? {
+/** The last break in (from, to] with its [room], or null. */
+private fun lastBreakIn(breaks: FloatArray, from: Float, to: Float, room: ((Float) -> Float)? = null, overhang: Float = 0f): Float? {
     var lo = 0
-    var hi = breaks.size // first index with breaks[i] > to
+    var hi = breaks.size // first index with breaks[i] > to + overhang
     while (lo < hi) {
         val mid = (lo + hi) / 2
-        if (breaks[mid] > to) hi = mid else lo = mid + 1
+        if (breaks[mid] > to + overhang) hi = mid else lo = mid + 1
     }
-    val i = lo - 1
+    var i = lo - 1
+    while (room != null && i >= 0 && breaks[i] > from && breaks[i] + room(breaks[i]) > to) i--
     return if (i >= 0 && breaks[i] > from) breaks[i] else null
 }
 

@@ -11,9 +11,10 @@ Run on Windows:  python tools/office-font-metrics.py      (needs fontTools: pip 
 Word's single line, measured against its PDFs: (winAscent + winDescent) x 1.3 for Korean fonts,
 max(win, hhea) for others.
 
-File format (big-endian): "OFM1", font count (u16), then per font:
+File format (big-endian): "OFM2", font count (u16), then per font:
   names (u8 count, each u8 length + UTF-8), ascent, descent, hangul, han (i16, thousandths of an em),
-  95 ASCII advances (i16), bold flag (u8) [+ 95 bold advances], other letters (u16 count, each
+  average width (i16; Word's gap before Hangul is half of it), 95 ASCII advances (i16),
+  bold flag (u8) [+ bold average width, 95 bold advances], other letters (u16 count, each
   u16 char + i16 advance), kerning pairs (u16 count, each u8 + u8 letters + i16 value).
 """
 import glob
@@ -148,6 +149,11 @@ def line(font, korean):
     return round(ascent * 1000), round((single - ascent) * 1000)
 
 
+def average(font, korean):
+    """The font's average letter width; for Korean fonts half an em, whatever the font says (measured)."""
+    return 500 if korean else round(font['OS/2'].xAvgCharWidth * 1000 / font['head'].unitsPerEm)
+
+
 REGULAR = ('Regular', 'Normal', 'Book', 'Roman', 'Medium', 'Light', 'R')
 
 
@@ -169,7 +175,7 @@ def collect():
 
 
 def main():
-    out = bytearray(b'OFM1')
+    out = bytearray(b'OFM2')
     rows = []
     for english, entry in sorted(collect().items()):
         faces_ = entry['faces']
@@ -185,9 +191,9 @@ def main():
             e = n.encode('utf-8')[:255]
             b += struct.pack('>B', len(e)) + e
         b += struct.pack('>4h', ascent, descent, hangul, han)
-        b += struct.pack('>95h', *ascii_)
+        b += struct.pack('>h', average(regular, entry['korean'])) + struct.pack('>95h', *ascii_)
         if bold is not None:
-            b += struct.pack('>B', 1) + struct.pack('>95h', *widths(bold)[0])
+            b += struct.pack('>B', 1) + struct.pack('>h', average(bold, entry['korean'])) + struct.pack('>95h', *widths(bold)[0])
         else:
             b += struct.pack('>B', 0)
         b += struct.pack('>H', len(others))

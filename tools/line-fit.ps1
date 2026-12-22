@@ -37,6 +37,9 @@ try{
  Doc 'hcr-batang' { param($d) Paras $d 4 { param($d) Font $d '함초롬바탕' '함초롬바탕' 10.5 } }
  Doc 'spaced' { param($d) Paras $d 4 { param($d) $d.Content.Font.Spacing=[single]1; $d.Content.ParagraphFormat.Alignment=0 } }
  Doc 'indent' { param($d) Paras $d 4 { param($d) $d.Content.ParagraphFormat.FirstLineIndent=10; $d.Content.ParagraphFormat.LeftIndent=20; $d.Content.ParagraphFormat.RightIndent=15 } }
+ # As document libraries write them, without what a Korean Word sets.
+ python (Join-Path $PSScriptRoot 'line-fit-library.py') $Out
+ foreach($name in 'library','library-anywhere','library-pages','library-pages-grid'){ $d=$w.Documents.Open("$Out\$name.docx",$false,$true); $d.ExportAsFixedFormat("$Out\$name.pdf",17); "$name $($d.ComputeStatistics(2)) pages"; $d.Close(0) }
 } finally { $w.Quit() }
 
 $a=New-Object -ComObject PowerPoint.Application

@@ -134,6 +134,685 @@ indent.docx	0	0.1546	0.3570	씩
 indent.docx	0	0.1714	0.3892	회의에서는
 indent.docx	0	0.1546	0.4119	"11월
 indent.docx	0	0.1546	0.4344	다.
+library-anywhere.docx	0	0.0951	0.0778	이 문서는 And
+library-anywhere.docx	0	0.0951	0.1049	고 만든 견본이다
+library-anywhere.docx	0	0.0951	0.1319	씩 더해진다.
+library-anywhere.docx	0	0.0951	0.1659	저장 단추를 누르
+library-anywhere.docx	0	0.0951	0.1929	UC-01부터 U
+library-anywhere.docx	0	0.0951	0.2269	하나의 문단이 두
+library-anywhere.docx	0	0.0951	0.2539	지지 않고, 표의
+library-anywhere.docx	0	0.0951	0.2881	The app k
+library-anywhere.docx	0	0.0951	0.3150	they belo
+library-anywhere.docx	0	0.0951	0.3491	이 문서는 And
+library-anywhere.docx	0	0.0951	0.3760	견본이다. 글자
+library-anywhere.docx	0	0.0951	0.4101	저장 단추를 누르
+library-anywhere.docx	0	0.0951	0.4371	부터 UC-12까
+library-anywhere.docx	0	0.0951	0.4713	하나의 문단이 두
+library-anywhere.docx	0	0.0951	0.4982	않고, 표의 머리
+library-anywhere.docx	0	0.0951	0.5323	The app k
+library-anywhere.docx	0	0.0951	0.5592	belong to
+library-anywhere.docx	0	0.0951	0.5933	이 문서는 And
+library-anywhere.docx	0	0.0951	0.6202	하려고 만든 견본
+library-anywhere.docx	0	0.0951	0.6473	마다 조금씩 더해
+library-anywhere.docx	0	0.0951	0.6814	저장 단추를 누르
+library-anywhere.docx	0	0.0951	0.7083	번호는 UC-01
+library-anywhere.docx	0	0.0951	0.7424	하나의 문단이 두
+library-anywhere.docx	0	0.0951	0.7693	떨어지지 않고,
+library-anywhere.docx	0	0.0951	0.8034	The app k
+library-anywhere.docx	0	0.0951	0.8305	the words
+library-pages-grid.docx	0	0.1252	0.1097	세부
+library-pages-grid.docx	0	0.0951	0.1678	이 문서는 And
+library-pages-grid.docx	0	0.0951	0.2105	확인하려고 만든
+library-pages-grid.docx	0	0.0951	0.2533	곳마다 조금씩 더
+library-pages-grid.docx	0	0.0951	0.2961	수 있다. 요구
+library-pages-grid.docx	0	0.0951	0.3460	저장 단추를 누르
+library-pages-grid.docx	0	0.0951	0.3887	UC-01부터 U
+library-pages-grid.docx	0	0.0951	0.4315	앞뒤 페이지에 적
+library-pages-grid.docx	0	0.0951	0.4743	않는다. PDF로
+library-pages-grid.docx	0	0.0951	0.5241	하나의 문단이 두
+library-pages-grid.docx	0	0.0951	0.5669	떨어지지 않고,
+library-pages-grid.docx	0	0.0951	0.6097	keeps eve
+library-pages-grid.docx	0	0.0951	0.6524	belong to
+library-pages-grid.docx	0	0.0951	0.7023	The app k
+library-pages-grid.docx	0	0.0951	0.7451	they belo
+library-pages-grid.docx	0	0.0951	0.7879	같은 자리에서 줄
+library-pages-grid.docx	0	0.0951	0.8306	만나는 곳, 숫자
+library-pages-grid.docx	1	0.0951	0.0884	이 문서는 And
+library-pages-grid.docx	1	0.0951	0.1311	확인하려고 만든
+library-pages-grid.docx	1	0.0951	0.1739	곳마다 조금씩 더
+library-pages-grid.docx	1	0.0951	0.2167	수 있다. 요구
+library-pages-grid.docx	1	0.0951	0.2665	저장 단추를 누르
+library-pages-grid.docx	1	0.0951	0.3093	UC-01부터 U
+library-pages-grid.docx	1	0.0951	0.3521	앞뒤 페이지에 적
+library-pages-grid.docx	1	0.0951	0.3949	않는다. PDF로
+library-pages-grid.docx	1	0.0951	0.4447	하나의 문단이 두
+library-pages-grid.docx	1	0.0951	0.4875	떨어지지 않고,
+library-pages-grid.docx	1	0.0951	0.5303	keeps eve
+library-pages-grid.docx	1	0.0951	0.5730	belong to
+library-pages-grid.docx	1	0.0951	0.6229	The app k
+library-pages-grid.docx	1	0.0951	0.6657	they belo
+library-pages-grid.docx	1	0.0951	0.7085	같은 자리에서 줄
+library-pages-grid.docx	1	0.0951	0.7512	만나는 곳, 숫자
+library-pages-grid.docx	1	0.1252	0.8153	세부
+library-pages-grid.docx	1	0.0951	0.8734	저장 단추를 누르
+library-pages-grid.docx	1	0.0951	0.9162	UC-01부터 U
+library-pages-grid.docx	2	0.0951	0.0884	앞뒤 페이지에 적
+library-pages-grid.docx	2	0.0951	0.1311	않는다. PDF로
+library-pages-grid.docx	2	0.0951	0.1810	하나의 문단이 두
+library-pages-grid.docx	2	0.0951	0.2238	떨어지지 않고,
+library-pages-grid.docx	2	0.0951	0.2665	keeps eve
+library-pages-grid.docx	2	0.0951	0.3093	belong to
+library-pages-grid.docx	2	0.0951	0.3592	The app k
+library-pages-grid.docx	2	0.0951	0.4020	they belo
+library-pages-grid.docx	2	0.0951	0.4447	같은 자리에서 줄
+library-pages-grid.docx	2	0.0951	0.4875	만나는 곳, 숫자
+library-pages-grid.docx	2	0.0951	0.5374	이 문서는 And
+library-pages-grid.docx	2	0.0951	0.5802	확인하려고 만든
+library-pages-grid.docx	2	0.0951	0.6229	곳마다 조금씩 더
+library-pages-grid.docx	2	0.0951	0.6657	수 있다. 요구
+library-pages-grid.docx	2	0.0951	0.7156	저장 단추를 누르
+library-pages-grid.docx	2	0.0951	0.7583	UC-01부터 U
+library-pages-grid.docx	2	0.0951	0.8011	앞뒤 페이지에 적
+library-pages-grid.docx	2	0.0951	0.8439	않는다. PDF로
+library-pages-grid.docx	3	0.0951	0.0884	하나의 문단이 두
+library-pages-grid.docx	3	0.0951	0.1311	떨어지지 않고,
+library-pages-grid.docx	3	0.0951	0.1739	keeps eve
+library-pages-grid.docx	3	0.0951	0.2167	belong to
+library-pages-grid.docx	3	0.0951	0.2665	The app k
+library-pages-grid.docx	3	0.0951	0.3093	they belo
+library-pages-grid.docx	3	0.0951	0.3521	같은 자리에서 줄
+library-pages-grid.docx	3	0.0951	0.3949	만나는 곳, 숫자
+library-pages-grid.docx	3	0.0951	0.4447	이 문서는 And
+library-pages-grid.docx	3	0.0951	0.4875	확인하려고 만든
+library-pages-grid.docx	3	0.0951	0.5303	곳마다 조금씩 더
+library-pages-grid.docx	3	0.0951	0.5730	수 있다. 요구
+library-pages-grid.docx	3	0.1252	0.6371	세부
+library-pages-grid.docx	3	0.0951	0.6952	하나의 문단이 두
+library-pages-grid.docx	3	0.0951	0.7380	떨어지지 않고,
+library-pages-grid.docx	3	0.0951	0.7808	keeps eve
+library-pages-grid.docx	3	0.0951	0.8235	belong to
+library-pages-grid.docx	3	0.0951	0.8734	The app k
+library-pages-grid.docx	3	0.0951	0.9162	they belo
+library-pages-grid.docx	4	0.0951	0.0884	같은 자리에서 줄
+library-pages-grid.docx	4	0.0951	0.1311	만나는 곳, 숫자
+library-pages-grid.docx	4	0.0951	0.1810	이 문서는 And
+library-pages-grid.docx	4	0.0951	0.2238	확인하려고 만든
+library-pages-grid.docx	4	0.0951	0.2665	곳마다 조금씩 더
+library-pages-grid.docx	4	0.0951	0.3093	수 있다. 요구
+library-pages-grid.docx	4	0.0951	0.3592	저장 단추를 누르
+library-pages-grid.docx	4	0.0951	0.4020	UC-01부터 U
+library-pages-grid.docx	4	0.0951	0.4447	앞뒤 페이지에 적
+library-pages-grid.docx	4	0.0951	0.4875	않는다. PDF로
+library-pages-grid.docx	4	0.0951	0.5374	하나의 문단이 두
+library-pages-grid.docx	4	0.0951	0.5802	떨어지지 않고,
+library-pages-grid.docx	4	0.0951	0.6229	keeps eve
+library-pages-grid.docx	4	0.0951	0.6657	belong to
+library-pages-grid.docx	4	0.0951	0.7156	The app k
+library-pages-grid.docx	4	0.0951	0.7583	they belo
+library-pages-grid.docx	4	0.0951	0.8011	같은 자리에서 줄
+library-pages-grid.docx	4	0.0951	0.8439	만나는 곳, 숫자
+library-pages-grid.docx	5	0.0951	0.0884	이 문서는 And
+library-pages-grid.docx	5	0.0951	0.1311	확인하려고 만든
+library-pages-grid.docx	5	0.0951	0.1739	곳마다 조금씩 더
+library-pages-grid.docx	5	0.0951	0.2167	수 있다. 요구
+library-pages-grid.docx	5	0.0951	0.2665	저장 단추를 누르
+library-pages-grid.docx	5	0.0951	0.3093	UC-01부터 U
+library-pages-grid.docx	5	0.0951	0.3521	앞뒤 페이지에 적
+library-pages-grid.docx	5	0.0951	0.3949	않는다. PDF로
+library-pages-grid.docx	5	0.1252	0.4589	세부
+library-pages-grid.docx	5	0.0951	0.5170	The app k
+library-pages-grid.docx	5	0.0951	0.5598	they belo
+library-pages-grid.docx	5	0.0951	0.6026	같은 자리에서 줄
+library-pages-grid.docx	5	0.0951	0.6453	만나는 곳, 숫자
+library-pages-grid.docx	5	0.0951	0.6952	이 문서는 And
+library-pages-grid.docx	5	0.0951	0.7380	확인하려고 만든
+library-pages-grid.docx	5	0.0951	0.7808	곳마다 조금씩 더
+library-pages-grid.docx	5	0.0951	0.8235	수 있다. 요구
+library-pages-grid.docx	5	0.0951	0.8734	저장 단추를 누르
+library-pages-grid.docx	5	0.0951	0.9162	UC-01부터 U
+library-pages-grid.docx	6	0.0951	0.0884	앞뒤 페이지에 적
+library-pages-grid.docx	6	0.0951	0.1311	않는다. PDF로
+library-pages-grid.docx	6	0.0951	0.1810	하나의 문단이 두
+library-pages-grid.docx	6	0.0951	0.2238	떨어지지 않고,
+library-pages-grid.docx	6	0.0951	0.2665	keeps eve
+library-pages-grid.docx	6	0.0951	0.3093	belong to
+library-pages-grid.docx	6	0.0951	0.3592	The app k
+library-pages-grid.docx	6	0.0951	0.4020	they belo
+library-pages-grid.docx	6	0.0951	0.4447	같은 자리에서 줄
+library-pages-grid.docx	6	0.0951	0.4875	만나는 곳, 숫자
+library-pages-grid.docx	6	0.0951	0.5374	이 문서는 And
+library-pages-grid.docx	6	0.0951	0.5802	확인하려고 만든
+library-pages-grid.docx	6	0.0951	0.6229	곳마다 조금씩 더
+library-pages-grid.docx	6	0.0951	0.6657	수 있다. 요구
+library-pages-grid.docx	6	0.0951	0.7156	저장 단추를 누르
+library-pages-grid.docx	6	0.0951	0.7583	UC-01부터 U
+library-pages-grid.docx	6	0.0951	0.8011	앞뒤 페이지에 적
+library-pages-grid.docx	6	0.0951	0.8439	않는다. PDF로
+library-pages-grid.docx	7	0.0951	0.0884	하나의 문단이 두
+library-pages-grid.docx	7	0.0951	0.1311	떨어지지 않고,
+library-pages-grid.docx	7	0.0951	0.1739	keeps eve
+library-pages-grid.docx	7	0.0951	0.2167	belong to
+library-pages-grid.docx	7	0.1252	0.2807	세부
+library-pages-grid.docx	7	0.0951	0.3388	이 문서는 And
+library-pages-grid.docx	7	0.0951	0.3816	확인하려고 만든
+library-pages-grid.docx	7	0.0951	0.4244	곳마다 조금씩 더
+library-pages-grid.docx	7	0.0951	0.4671	수 있다. 요구
+library-pages-grid.docx	7	0.0951	0.5170	저장 단추를 누르
+library-pages-grid.docx	7	0.0951	0.5598	UC-01부터 U
+library-pages-grid.docx	7	0.0951	0.6026	앞뒤 페이지에 적
+library-pages-grid.docx	7	0.0951	0.6453	않는다. PDF로
+library-pages-grid.docx	7	0.0951	0.6952	하나의 문단이 두
+library-pages-grid.docx	7	0.0951	0.7380	떨어지지 않고,
+library-pages-grid.docx	7	0.0951	0.7808	keeps eve
+library-pages-grid.docx	7	0.0951	0.8235	belong to
+library-pages-grid.docx	7	0.0951	0.8734	The app k
+library-pages-grid.docx	7	0.0951	0.9162	they belo
+library-pages-grid.docx	8	0.0951	0.0884	같은 자리에서 줄
+library-pages-grid.docx	8	0.0951	0.1311	만나는 곳, 숫자
+library-pages-grid.docx	8	0.0951	0.1810	이 문서는 And
+library-pages-grid.docx	8	0.0951	0.2238	확인하려고 만든
+library-pages-grid.docx	8	0.0951	0.2665	곳마다 조금씩 더
+library-pages-grid.docx	8	0.0951	0.3093	수 있다. 요구
+library-pages-grid.docx	8	0.0951	0.3592	저장 단추를 누르
+library-pages-grid.docx	8	0.0951	0.4020	UC-01부터 U
+library-pages-grid.docx	8	0.0951	0.4447	앞뒤 페이지에 적
+library-pages-grid.docx	8	0.0951	0.4875	않는다. PDF로
+library-pages-grid.docx	8	0.0951	0.5374	하나의 문단이 두
+library-pages-grid.docx	8	0.0951	0.5802	떨어지지 않고,
+library-pages-grid.docx	8	0.0951	0.6229	keeps eve
+library-pages-grid.docx	8	0.0951	0.6657	belong to
+library-pages-grid.docx	8	0.0951	0.7156	The app k
+library-pages-grid.docx	8	0.0951	0.7583	they belo
+library-pages-grid.docx	8	0.0951	0.8011	같은 자리에서 줄
+library-pages-grid.docx	8	0.0951	0.8439	만나는 곳, 숫자
+library-pages-grid.docx	9	0.1252	0.0883	세부
+library-pages-grid.docx	9	0.0951	0.1464	저장 단추를 누르
+library-pages-grid.docx	9	0.0951	0.1892	UC-01부터 U
+library-pages-grid.docx	9	0.0951	0.2319	앞뒤 페이지에 적
+library-pages-grid.docx	9	0.0951	0.2747	않는다. PDF로
+library-pages-grid.docx	9	0.0951	0.3246	하나의 문단이 두
+library-pages-grid.docx	9	0.0951	0.3674	떨어지지 않고,
+library-pages-grid.docx	9	0.0951	0.4101	keeps eve
+library-pages-grid.docx	9	0.0951	0.4529	belong to
+library-pages-grid.docx	9	0.0951	0.5028	The app k
+library-pages-grid.docx	9	0.0951	0.5455	they belo
+library-pages-grid.docx	9	0.0951	0.5883	같은 자리에서 줄
+library-pages-grid.docx	9	0.0951	0.6311	만나는 곳, 숫자
+library-pages-grid.docx	9	0.0951	0.6809	이 문서는 And
+library-pages-grid.docx	9	0.0951	0.7237	확인하려고 만든
+library-pages-grid.docx	9	0.0951	0.7665	곳마다 조금씩 더
+library-pages-grid.docx	9	0.0951	0.8093	수 있다. 요구
+library-pages-grid.docx	9	0.0951	0.8591	저장 단추를 누르
+library-pages-grid.docx	9	0.0951	0.9019	UC-01부터 U
+library-pages-grid.docx	10	0.0951	0.0884	앞뒤 페이지에 적
+library-pages-grid.docx	10	0.0951	0.1311	않는다. PDF로
+library-pages-grid.docx	10	0.0951	0.1810	하나의 문단이 두
+library-pages-grid.docx	10	0.0951	0.2238	떨어지지 않고,
+library-pages-grid.docx	10	0.0951	0.2665	keeps eve
+library-pages-grid.docx	10	0.0951	0.3093	belong to
+library-pages-grid.docx	10	0.0951	0.3592	The app k
+library-pages-grid.docx	10	0.0951	0.4020	they belo
+library-pages-grid.docx	10	0.0951	0.4447	같은 자리에서 줄
+library-pages-grid.docx	10	0.0951	0.4875	만나는 곳, 숫자
+library-pages-grid.docx	10	0.0951	0.5374	이 문서는 And
+library-pages-grid.docx	10	0.0951	0.5802	확인하려고 만든
+library-pages-grid.docx	10	0.0951	0.6229	곳마다 조금씩 더
+library-pages-grid.docx	10	0.0951	0.6657	수 있다. 요구
+library-pages-grid.docx	10	0.1252	0.7298	세부
+library-pages-grid.docx	10	0.0951	0.7879	하나의 문단이 두
+library-pages-grid.docx	10	0.0951	0.8306	떨어지지 않고,
+library-pages-grid.docx	10	0.0951	0.8734	keeps eve
+library-pages-grid.docx	10	0.0951	0.9162	belong to
+library-pages-grid.docx	11	0.0951	0.0884	The app k
+library-pages-grid.docx	11	0.0951	0.1311	they belo
+library-pages-grid.docx	11	0.0951	0.1739	같은 자리에서 줄
+library-pages-grid.docx	11	0.0951	0.2167	만나는 곳, 숫자
+library-pages-grid.docx	11	0.0951	0.2665	이 문서는 And
+library-pages-grid.docx	11	0.0951	0.3093	확인하려고 만든
+library-pages-grid.docx	11	0.0951	0.3521	곳마다 조금씩 더
+library-pages-grid.docx	11	0.0951	0.3949	수 있다. 요구
+library-pages-grid.docx	11	0.0951	0.4447	저장 단추를 누르
+library-pages-grid.docx	11	0.0951	0.4875	UC-01부터 U
+library-pages-grid.docx	11	0.0951	0.5303	앞뒤 페이지에 적
+library-pages-grid.docx	11	0.0951	0.5730	않는다. PDF로
+library-pages-grid.docx	11	0.0951	0.6229	하나의 문단이 두
+library-pages-grid.docx	11	0.0951	0.6657	떨어지지 않고,
+library-pages-grid.docx	11	0.0951	0.7085	keeps eve
+library-pages-grid.docx	11	0.0951	0.7512	belong to
+library-pages-grid.docx	11	0.0951	0.8011	The app k
+library-pages-grid.docx	11	0.0951	0.8439	they belo
+library-pages-grid.docx	12	0.0951	0.0884	같은 자리에서 줄
+library-pages-grid.docx	12	0.0951	0.1311	만나는 곳, 숫자
+library-pages-grid.docx	12	0.0951	0.1810	이 문서는 And
+library-pages-grid.docx	12	0.0951	0.2238	확인하려고 만든
+library-pages-grid.docx	12	0.0951	0.2665	곳마다 조금씩 더
+library-pages-grid.docx	12	0.0951	0.3093	수 있다. 요구
+library-pages-grid.docx	12	0.0951	0.3592	저장 단추를 누르
+library-pages-grid.docx	12	0.0951	0.4020	UC-01부터 U
+library-pages-grid.docx	12	0.0951	0.4447	앞뒤 페이지에 적
+library-pages-grid.docx	12	0.0951	0.4875	않는다. PDF로
+library-pages-grid.docx	12	0.1252	0.5516	세부
+library-pages-grid.docx	12	0.0951	0.6097	The app k
+library-pages-grid.docx	12	0.0951	0.6524	they belo
+library-pages-grid.docx	12	0.0951	0.6952	같은 자리에서 줄
+library-pages-grid.docx	12	0.0951	0.7380	만나는 곳, 숫자
+library-pages-grid.docx	12	0.0951	0.7879	이 문서는 And
+library-pages-grid.docx	12	0.0951	0.8306	확인하려고 만든
+library-pages-grid.docx	12	0.0951	0.8734	곳마다 조금씩 더
+library-pages-grid.docx	12	0.0951	0.9162	수 있다. 요구
+library-pages-grid.docx	13	0.0951	0.0884	저장 단추를 누르
+library-pages-grid.docx	13	0.0951	0.1311	UC-01부터 U
+library-pages-grid.docx	13	0.0951	0.1739	앞뒤 페이지에 적
+library-pages-grid.docx	13	0.0951	0.2167	않는다. PDF로
+library-pages-grid.docx	13	0.0951	0.2665	하나의 문단이 두
+library-pages-grid.docx	13	0.0951	0.3093	떨어지지 않고,
+library-pages-grid.docx	13	0.0951	0.3521	keeps eve
+library-pages-grid.docx	13	0.0951	0.3949	belong to
+library-pages-grid.docx	13	0.0951	0.4447	The app k
+library-pages-grid.docx	13	0.0951	0.4875	they belo
+library-pages-grid.docx	13	0.0951	0.5303	같은 자리에서 줄
+library-pages-grid.docx	13	0.0951	0.5730	만나는 곳, 숫자
+library-pages-grid.docx	13	0.0951	0.6229	이 문서는 And
+library-pages-grid.docx	13	0.0951	0.6657	확인하려고 만든
+library-pages-grid.docx	13	0.0951	0.7085	곳마다 조금씩 더
+library-pages-grid.docx	13	0.0951	0.7512	수 있다. 요구
+library-pages-grid.docx	13	0.0951	0.8011	저장 단추를 누르
+library-pages-grid.docx	13	0.0951	0.8439	UC-01부터 U
+library-pages-grid.docx	14	0.0951	0.0884	앞뒤 페이지에 적
+library-pages-grid.docx	14	0.0951	0.1311	않는다. PDF로
+library-pages-grid.docx	14	0.0951	0.1810	하나의 문단이 두
+library-pages-grid.docx	14	0.0951	0.2238	떨어지지 않고,
+library-pages-grid.docx	14	0.0951	0.2665	keeps eve
+library-pages-grid.docx	14	0.0951	0.3093	belong to
+library-pages.docx	0	0.1252	0.1037	세부
+library-pages.docx	0	0.0951	0.1529	이 문서는 And
+library-pages.docx	0	0.0951	0.1799	확인하려고 만든
+library-pages.docx	0	0.0951	0.2068	곳마다 조금씩 더
+library-pages.docx	0	0.0951	0.2338	수 있다. 요구
+library-pages.docx	0	0.0951	0.2680	저장 단추를 누르
+library-pages.docx	0	0.0951	0.2949	UC-01부터 U
+library-pages.docx	0	0.0951	0.3218	앞뒤 페이지에 적
+library-pages.docx	0	0.0951	0.3488	않는다. PDF로
+library-pages.docx	0	0.0951	0.3829	하나의 문단이 두
+library-pages.docx	0	0.0951	0.4098	떨어지지 않고,
+library-pages.docx	0	0.0951	0.4369	keeps eve
+library-pages.docx	0	0.0951	0.4638	belong to
+library-pages.docx	0	0.0951	0.4979	The app k
+library-pages.docx	0	0.0951	0.5248	they belo
+library-pages.docx	0	0.0951	0.5518	같은 자리에서 줄
+library-pages.docx	0	0.0951	0.5788	만나는 곳, 숫자
+library-pages.docx	0	0.0951	0.6130	이 문서는 And
+library-pages.docx	0	0.0951	0.6399	확인하려고 만든
+library-pages.docx	0	0.0951	0.6668	곳마다 조금씩 더
+library-pages.docx	0	0.0951	0.6938	수 있다. 요구
+library-pages.docx	0	0.0951	0.7278	저장 단추를 누르
+library-pages.docx	0	0.0951	0.7548	UC-01부터 U
+library-pages.docx	0	0.0951	0.7819	앞뒤 페이지에 적
+library-pages.docx	0	0.0951	0.8088	않는다. PDF로
+library-pages.docx	0	0.0951	0.8429	하나의 문단이 두
+library-pages.docx	0	0.0951	0.8698	떨어지지 않고,
+library-pages.docx	1	0.0951	0.0778	keeps eve
+library-pages.docx	1	0.0951	0.1049	belong to
+library-pages.docx	1	0.0951	0.1390	The app k
+library-pages.docx	1	0.0951	0.1659	they belo
+library-pages.docx	1	0.0951	0.1929	같은 자리에서 줄
+library-pages.docx	1	0.0951	0.2198	만나는 곳, 숫자
+library-pages.docx	1	0.1252	0.2726	세부
+library-pages.docx	1	0.0951	0.3218	저장 단추를 누르
+library-pages.docx	1	0.0951	0.3488	UC-01부터 U
+library-pages.docx	1	0.0951	0.3758	앞뒤 페이지에 적
+library-pages.docx	1	0.0951	0.4027	않는다. PDF로
+library-pages.docx	1	0.0951	0.4369	하나의 문단이 두
+library-pages.docx	1	0.0951	0.4638	떨어지지 않고,
+library-pages.docx	1	0.0951	0.4908	keeps eve
+library-pages.docx	1	0.0951	0.5177	belong to
+library-pages.docx	1	0.0951	0.5518	The app k
+library-pages.docx	1	0.0951	0.5788	they belo
+library-pages.docx	1	0.0951	0.6058	같은 자리에서 줄
+library-pages.docx	1	0.0951	0.6328	만나는 곳, 숫자
+library-pages.docx	1	0.0951	0.6668	이 문서는 And
+library-pages.docx	1	0.0951	0.6938	확인하려고 만든
+library-pages.docx	1	0.0951	0.7207	곳마다 조금씩 더
+library-pages.docx	1	0.0951	0.7476	수 있다. 요구
+library-pages.docx	1	0.0951	0.7819	저장 단추를 누르
+library-pages.docx	1	0.0951	0.8088	UC-01부터 U
+library-pages.docx	1	0.0951	0.8358	앞뒤 페이지에 적
+library-pages.docx	1	0.0951	0.8627	않는다. PDF로
+library-pages.docx	2	0.0951	0.0778	하나의 문단이 두
+library-pages.docx	2	0.0951	0.1049	떨어지지 않고,
+library-pages.docx	2	0.0951	0.1319	keeps eve
+library-pages.docx	2	0.0951	0.1588	belong to
+library-pages.docx	2	0.0951	0.1929	The app k
+library-pages.docx	2	0.0951	0.2198	they belo
+library-pages.docx	2	0.0951	0.2467	같은 자리에서 줄
+library-pages.docx	2	0.0951	0.2738	만나는 곳, 숫자
+library-pages.docx	2	0.0951	0.3079	이 문서는 And
+library-pages.docx	2	0.0951	0.3349	확인하려고 만든
+library-pages.docx	2	0.0951	0.3618	곳마다 조금씩 더
+library-pages.docx	2	0.0951	0.3887	수 있다. 요구
+library-pages.docx	2	0.1252	0.4416	세부
+library-pages.docx	2	0.0951	0.4908	하나의 문단이 두
+library-pages.docx	2	0.0951	0.5177	떨어지지 않고,
+library-pages.docx	2	0.0951	0.5447	keeps eve
+library-pages.docx	2	0.0951	0.5716	belong to
+library-pages.docx	2	0.0951	0.6058	The app k
+library-pages.docx	2	0.0951	0.6328	they belo
+library-pages.docx	2	0.0951	0.6597	같은 자리에서 줄
+library-pages.docx	2	0.0951	0.6866	만나는 곳, 숫자
+library-pages.docx	2	0.0951	0.7207	이 문서는 And
+library-pages.docx	2	0.0951	0.7476	확인하려고 만든
+library-pages.docx	2	0.0951	0.7748	곳마다 조금씩 더
+library-pages.docx	2	0.0951	0.8017	수 있다. 요구
+library-pages.docx	2	0.0951	0.8358	저장 단추를 누르
+library-pages.docx	2	0.0951	0.8627	UC-01부터 U
+library-pages.docx	2	0.0951	0.8896	앞뒤 페이지에 적
+library-pages.docx	2	0.0951	0.9166	않는다. PDF로
+library-pages.docx	3	0.0951	0.0778	하나의 문단이 두
+library-pages.docx	3	0.0951	0.1049	떨어지지 않고,
+library-pages.docx	3	0.0951	0.1319	keeps eve
+library-pages.docx	3	0.0951	0.1588	belong to
+library-pages.docx	3	0.0951	0.1929	The app k
+library-pages.docx	3	0.0951	0.2198	they belo
+library-pages.docx	3	0.0951	0.2467	같은 자리에서 줄
+library-pages.docx	3	0.0951	0.2738	만나는 곳, 숫자
+library-pages.docx	3	0.0951	0.3079	이 문서는 And
+library-pages.docx	3	0.0951	0.3349	확인하려고 만든
+library-pages.docx	3	0.0951	0.3618	곳마다 조금씩 더
+library-pages.docx	3	0.0951	0.3887	수 있다. 요구
+library-pages.docx	3	0.0951	0.4228	저장 단추를 누르
+library-pages.docx	3	0.0951	0.4499	UC-01부터 U
+library-pages.docx	3	0.0951	0.4768	앞뒤 페이지에 적
+library-pages.docx	3	0.0951	0.5038	않는다. PDF로
+library-pages.docx	3	0.1252	0.5566	세부
+library-pages.docx	3	0.0951	0.6058	The app k
+library-pages.docx	3	0.0951	0.6328	they belo
+library-pages.docx	3	0.0951	0.6597	같은 자리에서 줄
+library-pages.docx	3	0.0951	0.6866	만나는 곳, 숫자
+library-pages.docx	3	0.0951	0.7207	이 문서는 And
+library-pages.docx	3	0.0951	0.7476	확인하려고 만든
+library-pages.docx	3	0.0951	0.7748	곳마다 조금씩 더
+library-pages.docx	3	0.0951	0.8017	수 있다. 요구
+library-pages.docx	3	0.0951	0.8358	저장 단추를 누르
+library-pages.docx	3	0.0951	0.8627	UC-01부터 U
+library-pages.docx	3	0.0951	0.8896	앞뒤 페이지에 적
+library-pages.docx	3	0.0951	0.9166	않는다. PDF로
+library-pages.docx	4	0.0951	0.0778	하나의 문단이 두
+library-pages.docx	4	0.0951	0.1049	떨어지지 않고,
+library-pages.docx	4	0.0951	0.1319	keeps eve
+library-pages.docx	4	0.0951	0.1588	belong to
+library-pages.docx	4	0.0951	0.1929	The app k
+library-pages.docx	4	0.0951	0.2198	they belo
+library-pages.docx	4	0.0951	0.2467	같은 자리에서 줄
+library-pages.docx	4	0.0951	0.2738	만나는 곳, 숫자
+library-pages.docx	4	0.0951	0.3079	이 문서는 And
+library-pages.docx	4	0.0951	0.3349	확인하려고 만든
+library-pages.docx	4	0.0951	0.3618	곳마다 조금씩 더
+library-pages.docx	4	0.0951	0.3887	수 있다. 요구
+library-pages.docx	4	0.0951	0.4228	저장 단추를 누르
+library-pages.docx	4	0.0951	0.4499	UC-01부터 U
+library-pages.docx	4	0.0951	0.4768	앞뒤 페이지에 적
+library-pages.docx	4	0.0951	0.5038	않는다. PDF로
+library-pages.docx	4	0.0951	0.5378	하나의 문단이 두
+library-pages.docx	4	0.0951	0.5648	떨어지지 않고,
+library-pages.docx	4	0.0951	0.5917	keeps eve
+library-pages.docx	4	0.0951	0.6188	belong to
+library-pages.docx	4	0.1252	0.6716	세부
+library-pages.docx	4	0.0951	0.7207	이 문서는 And
+library-pages.docx	4	0.0951	0.7476	확인하려고 만든
+library-pages.docx	4	0.0951	0.7748	곳마다 조금씩 더
+library-pages.docx	4	0.0951	0.8017	수 있다. 요구
+library-pages.docx	4	0.0951	0.8358	저장 단추를 누르
+library-pages.docx	4	0.0951	0.8627	UC-01부터 U
+library-pages.docx	4	0.0951	0.8896	앞뒤 페이지에 적
+library-pages.docx	4	0.0951	0.9166	않는다. PDF로
+library-pages.docx	5	0.0951	0.0778	하나의 문단이 두
+library-pages.docx	5	0.0951	0.1049	떨어지지 않고,
+library-pages.docx	5	0.0951	0.1319	keeps eve
+library-pages.docx	5	0.0951	0.1588	belong to
+library-pages.docx	5	0.0951	0.1929	The app k
+library-pages.docx	5	0.0951	0.2198	they belo
+library-pages.docx	5	0.0951	0.2467	같은 자리에서 줄
+library-pages.docx	5	0.0951	0.2738	만나는 곳, 숫자
+library-pages.docx	5	0.0951	0.3079	이 문서는 And
+library-pages.docx	5	0.0951	0.3349	확인하려고 만든
+library-pages.docx	5	0.0951	0.3618	곳마다 조금씩 더
+library-pages.docx	5	0.0951	0.3887	수 있다. 요구
+library-pages.docx	5	0.0951	0.4228	저장 단추를 누르
+library-pages.docx	5	0.0951	0.4499	UC-01부터 U
+library-pages.docx	5	0.0951	0.4768	앞뒤 페이지에 적
+library-pages.docx	5	0.0951	0.5038	않는다. PDF로
+library-pages.docx	5	0.0951	0.5378	하나의 문단이 두
+library-pages.docx	5	0.0951	0.5648	떨어지지 않고,
+library-pages.docx	5	0.0951	0.5917	keeps eve
+library-pages.docx	5	0.0951	0.6188	belong to
+library-pages.docx	5	0.0951	0.6529	The app k
+library-pages.docx	5	0.0951	0.6798	they belo
+library-pages.docx	5	0.0951	0.7067	같은 자리에서 줄
+library-pages.docx	5	0.0951	0.7337	만나는 곳, 숫자
+library-pages.docx	5	0.1252	0.7865	세부
+library-pages.docx	5	0.0951	0.8358	저장 단추를 누르
+library-pages.docx	5	0.0951	0.8627	UC-01부터 U
+library-pages.docx	5	0.0951	0.8896	앞뒤 페이지에 적
+library-pages.docx	5	0.0951	0.9166	않는다. PDF로
+library-pages.docx	6	0.0951	0.0778	하나의 문단이 두
+library-pages.docx	6	0.0951	0.1049	떨어지지 않고,
+library-pages.docx	6	0.0951	0.1319	keeps eve
+library-pages.docx	6	0.0951	0.1588	belong to
+library-pages.docx	6	0.0951	0.1929	The app k
+library-pages.docx	6	0.0951	0.2198	they belo
+library-pages.docx	6	0.0951	0.2467	같은 자리에서 줄
+library-pages.docx	6	0.0951	0.2738	만나는 곳, 숫자
+library-pages.docx	6	0.0951	0.3079	이 문서는 And
+library-pages.docx	6	0.0951	0.3349	확인하려고 만든
+library-pages.docx	6	0.0951	0.3618	곳마다 조금씩 더
+library-pages.docx	6	0.0951	0.3887	수 있다. 요구
+library-pages.docx	6	0.0951	0.4228	저장 단추를 누르
+library-pages.docx	6	0.0951	0.4499	UC-01부터 U
+library-pages.docx	6	0.0951	0.4768	앞뒤 페이지에 적
+library-pages.docx	6	0.0951	0.5038	않는다. PDF로
+library-pages.docx	6	0.0951	0.5378	하나의 문단이 두
+library-pages.docx	6	0.0951	0.5648	떨어지지 않고,
+library-pages.docx	6	0.0951	0.5917	keeps eve
+library-pages.docx	6	0.0951	0.6188	belong to
+library-pages.docx	6	0.0951	0.6529	The app k
+library-pages.docx	6	0.0951	0.6798	they belo
+library-pages.docx	6	0.0951	0.7067	같은 자리에서 줄
+library-pages.docx	6	0.0951	0.7337	만나는 곳, 숫자
+library-pages.docx	6	0.0951	0.7677	이 문서는 And
+library-pages.docx	6	0.0951	0.7949	확인하려고 만든
+library-pages.docx	6	0.0951	0.8218	곳마다 조금씩 더
+library-pages.docx	6	0.0951	0.8487	수 있다. 요구
+library-pages.docx	7	0.1252	0.0823	세부
+library-pages.docx	7	0.0951	0.1316	하나의 문단이 두
+library-pages.docx	7	0.0951	0.1585	떨어지지 않고,
+library-pages.docx	7	0.0951	0.1854	keeps eve
+library-pages.docx	7	0.0951	0.2124	belong to
+library-pages.docx	7	0.0951	0.2466	The app k
+library-pages.docx	7	0.0951	0.2735	they belo
+library-pages.docx	7	0.0951	0.3005	같은 자리에서 줄
+library-pages.docx	7	0.0951	0.3274	만나는 곳, 숫자
+library-pages.docx	7	0.0951	0.3615	이 문서는 And
+library-pages.docx	7	0.0951	0.3884	확인하려고 만든
+library-pages.docx	7	0.0951	0.4155	곳마다 조금씩 더
+library-pages.docx	7	0.0951	0.4425	수 있다. 요구
+library-pages.docx	7	0.0951	0.4765	저장 단추를 누르
+library-pages.docx	7	0.0951	0.5035	UC-01부터 U
+library-pages.docx	7	0.0951	0.5304	앞뒤 페이지에 적
+library-pages.docx	7	0.0951	0.5574	않는다. PDF로
+library-pages.docx	7	0.0951	0.5916	하나의 문단이 두
+library-pages.docx	7	0.0951	0.6185	떨어지지 않고,
+library-pages.docx	7	0.0951	0.6455	keeps eve
+library-pages.docx	7	0.0951	0.6724	belong to
+library-pages.docx	7	0.0951	0.7065	The app k
+library-pages.docx	7	0.0951	0.7334	they belo
+library-pages.docx	7	0.0951	0.7605	같은 자리에서 줄
+library-pages.docx	7	0.0951	0.7875	만나는 곳, 숫자
+library-pages.docx	7	0.0951	0.8215	이 문서는 And
+library-pages.docx	7	0.0951	0.8485	확인하려고 만든
+library-pages.docx	7	0.0951	0.8754	곳마다 조금씩 더
+library-pages.docx	7	0.0951	0.9023	수 있다. 요구
+library-pages.docx	8	0.0951	0.0778	저장 단추를 누르
+library-pages.docx	8	0.0951	0.1049	UC-01부터 U
+library-pages.docx	8	0.0951	0.1319	앞뒤 페이지에 적
+library-pages.docx	8	0.0951	0.1588	않는다. PDF로
+library-pages.docx	8	0.1252	0.2116	세부
+library-pages.docx	8	0.0951	0.2608	The app k
+library-pages.docx	8	0.0951	0.2878	they belo
+library-pages.docx	8	0.0951	0.3147	같은 자리에서 줄
+library-pages.docx	8	0.0951	0.3417	만나는 곳, 숫자
+library-pages.docx	8	0.0951	0.3758	이 문서는 And
+library-pages.docx	8	0.0951	0.4027	확인하려고 만든
+library-pages.docx	8	0.0951	0.4298	곳마다 조금씩 더
+library-pages.docx	8	0.0951	0.4567	수 있다. 요구
+library-pages.docx	8	0.0951	0.4908	저장 단추를 누르
+library-pages.docx	8	0.0951	0.5177	UC-01부터 U
+library-pages.docx	8	0.0951	0.5447	앞뒤 페이지에 적
+library-pages.docx	8	0.0951	0.5716	않는다. PDF로
+library-pages.docx	8	0.0951	0.6058	하나의 문단이 두
+library-pages.docx	8	0.0951	0.6328	떨어지지 않고,
+library-pages.docx	8	0.0951	0.6597	keeps eve
+library-pages.docx	8	0.0951	0.6866	belong to
+library-pages.docx	8	0.0951	0.7207	The app k
+library-pages.docx	8	0.0951	0.7476	they belo
+library-pages.docx	8	0.0951	0.7748	같은 자리에서 줄
+library-pages.docx	8	0.0951	0.8017	만나는 곳, 숫자
+library-pages.docx	8	0.0951	0.8358	이 문서는 And
+library-pages.docx	8	0.0951	0.8627	확인하려고 만든
+library-pages.docx	8	0.0951	0.8896	곳마다 조금씩 더
+library-pages.docx	8	0.0951	0.9166	수 있다. 요구
+library-pages.docx	9	0.0951	0.0778	저장 단추를 누르
+library-pages.docx	9	0.0951	0.1049	UC-01부터 U
+library-pages.docx	9	0.0951	0.1319	앞뒤 페이지에 적
+library-pages.docx	9	0.0951	0.1588	않는다. PDF로
+library-pages.docx	9	0.0951	0.1929	하나의 문단이 두
+library-pages.docx	9	0.0951	0.2198	떨어지지 않고,
+library-pages.docx	9	0.0951	0.2467	keeps eve
+library-pages.docx	9	0.0951	0.2738	belong to
+library.docx	0	0.0951	0.1037	견본
+library.docx	0	0.0951	0.1529	이 문서는 And
+library.docx	0	0.0951	0.1799	확인하려고 만든
+library.docx	0	0.0951	0.2068	곳마다 조금씩 더
+library.docx	0	0.0951	0.2409	저장 단추를 누르
+library.docx	0	0.0951	0.2680	UC-01부터 U
+library.docx	0	0.0951	0.3020	하나의 문단이 두
+library.docx	0	0.0951	0.3290	떨어지지 않고,
+library.docx	0	0.0951	0.3631	The app k
+library.docx	0	0.0951	0.3900	they belo
+library.docx	1	0.0951	0.0823	목차
+library.docx	1	0.1151	0.1316	개요
+library.docx	1	0.1151	0.1656	기능 목록과 확인
+library.docx	1	0.1151	0.1997	Word와의 비교
+library.docx	1	0.0951	0.2525	기능
+library.docx	1	0.0951	0.3018	이 문서는 And
+library.docx	1	0.0951	0.3287	확인하려고 만든
+library.docx	1	0.0951	0.3557	곳마다 조금씩 더
+library.docx	1	0.1038	0.3930	번호
+library.docx	1	0.1038	0.4231	FR-01
+library.docx	1	0.3139	0.4456	이미 열린 파일이
+library.docx	1	0.1038	0.4757	FR-02
+library.docx	1	0.3139	0.4982	끝나더라도 마지막
+library.docx	1	0.1038	0.5283	FR-03
+library.docx	1	0.1038	0.5585	FR-04
+library.docx	1	0.3139	0.5809	파일은 같은 암호
+library.docx	1	0.3139	0.6034	수 있어야 한다.
+library.docx	1	0.1038	0.6336	FR-05
+library.docx	1	0.3139	0.6560	이미 열린 파일이
+library.docx	1	0.1038	0.6862	FR-06
+library.docx	1	0.3139	0.7086	끝나더라도 마지막
+library.docx	1	0.1038	0.7388	FR-07
+library.docx	1	0.1038	0.7689	FR-08
+library.docx	1	0.3139	0.7914	파일은 같은 암호
+library.docx	1	0.3139	0.8138	수 있어야 한다.
+library.docx	1	0.1038	0.8440	FR-09
+library.docx	1	0.3139	0.8664	이미 열린 파일이
+library.docx	2	0.1038	0.1112	FR-10
+library.docx	2	0.3139	0.1337	끝나더라도 마지막
+library.docx	2	0.1038	0.1638	FR-11
+library.docx	2	0.1038	0.1940	FR-12
+library.docx	2	0.3139	0.2164	파일은 같은 암호
+library.docx	2	0.3139	0.2389	수 있어야 한다.
+library.docx	2	0.1038	0.2691	FR-13
+library.docx	2	0.3139	0.2915	이미 열린 파일이
+library.docx	2	0.1038	0.3217	FR-14
+library.docx	2	0.3139	0.3441	끝나더라도 마지막
+library.docx	2	0.1038	0.3743	FR-15
+library.docx	2	0.1038	0.4044	FR-16
+library.docx	2	0.3139	0.4269	파일은 같은 암호
+library.docx	2	0.3139	0.4493	수 있어야 한다.
+library.docx	2	0.1038	0.4795	FR-17
+library.docx	2	0.3139	0.5019	이미 열린 파일이
+library.docx	2	0.1038	0.5321	FR-18
+library.docx	2	0.3139	0.5545	끝나더라도 마지막
+library.docx	2	0.1038	0.5847	FR-19
+library.docx	2	0.1038	0.6150	FR-20
+library.docx	2	0.3139	0.6373	파일은 같은 암호
+library.docx	2	0.3139	0.6598	수 있어야 한다.
+library.docx	2	0.1038	0.6899	FR-21
+library.docx	2	0.3139	0.7124	이미 열린 파일이
+library.docx	2	0.1038	0.7425	FR-22
+library.docx	2	0.3139	0.7650	끝나더라도 마지막
+library.docx	2	0.1038	0.7951	FR-23
+library.docx	2	0.1038	0.8254	FR-24
+library.docx	2	0.3139	0.8477	파일은 같은 암호
+library.docx	2	0.3139	0.8703	수 있어야 한다.
+library.docx	3	0.1038	0.1112	FR-25
+library.docx	3	0.3139	0.1337	이미 열린 파일이
+library.docx	3	0.1038	0.1638	FR-26
+library.docx	3	0.3139	0.1863	끝나더라도 마지막
+library.docx	3	0.1252	0.2397	세부
+library.docx	3	0.0951	0.2889	이 문서는 And
+library.docx	3	0.0951	0.3159	확인하려고 만든
+library.docx	3	0.0951	0.3428	곳마다 조금씩 더
+library.docx	3	0.0951	0.3698	수 있다. 요구
+library.docx	3	0.1252	0.4227	세부
+library.docx	3	0.0951	0.4718	저장 단추를 누르
+library.docx	3	0.0951	0.4988	UC-01부터 U
+library.docx	3	0.0951	0.5257	앞뒤 페이지에 적
+library.docx	3	0.0951	0.5528	않는다. PDF로
+library.docx	3	0.0951	0.5869	하나의 문단이 두
+library.docx	3	0.0951	0.6138	떨어지지 않고,
+library.docx	3	0.0951	0.6408	keeps eve
+library.docx	3	0.0951	0.6677	belong to
+library.docx	3	0.1252	0.7205	세부
+library.docx	3	0.0951	0.7697	하나의 문단이 두
+library.docx	3	0.0951	0.7967	떨어지지 않고,
+library.docx	3	0.0951	0.8237	keeps eve
+library.docx	3	0.0951	0.8506	belong to
+library.docx	3	0.0951	0.8848	The app k
+library.docx	3	0.0951	0.9117	they belo
+library.docx	4	0.0951	0.0778	같은 자리에서 줄
+library.docx	4	0.0951	0.1049	만나는 곳, 숫자
+library.docx	4	0.0951	0.1390	이 문서는 And
+library.docx	4	0.0951	0.1659	확인하려고 만든
+library.docx	4	0.0951	0.1929	곳마다 조금씩 더
+library.docx	4	0.0951	0.2198	수 있다. 요구
+library.docx	4	0.1252	0.2726	세부
+library.docx	4	0.0951	0.3218	The app k
+library.docx	4	0.0951	0.3488	they belo
+library.docx	4	0.0951	0.3758	같은 자리에서 줄
+library.docx	4	0.0951	0.4027	만나는 곳, 숫자
+library.docx	4	0.1252	0.4557	세부
+library.docx	4	0.0951	0.5048	이 문서는 And
+library.docx	4	0.0951	0.5317	확인하려고 만든
+library.docx	4	0.0951	0.5587	곳마다 조금씩 더
+library.docx	4	0.0951	0.5857	수 있다. 요구
+library.docx	4	0.0951	0.6198	저장 단추를 누르
+library.docx	4	0.0951	0.6467	UC-01부터 U
+library.docx	4	0.0951	0.6737	앞뒤 페이지에 적
+library.docx	4	0.0951	0.7006	않는다. PDF로
+library.docx	4	0.1252	0.7534	세부
+library.docx	4	0.0951	0.8027	저장 단추를 누르
+library.docx	4	0.0951	0.8296	UC-01부터 U
+library.docx	4	0.0951	0.8566	앞뒤 페이지에 적
+library.docx	4	0.0951	0.8835	않는다. PDF로
+library.docx	5	0.0951	0.0778	하나의 문단이 두
+library.docx	5	0.0951	0.1049	떨어지지 않고,
+library.docx	5	0.0951	0.1319	keeps eve
+library.docx	5	0.0951	0.1588	belong to
+library.docx	5	0.0951	0.1929	The app k
+library.docx	5	0.0951	0.2198	they belo
+library.docx	5	0.0951	0.2467	같은 자리에서 줄
+library.docx	5	0.0951	0.2738	만나는 곳, 숫자
 list-flat.docx	0	0.1881	0.1121	이
 list-flat.docx	0	0.1210	0.1347	자료를
 list-flat.docx	0	0.1210	0.1573	객(B2B)

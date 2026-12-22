@@ -54,7 +54,7 @@ app/src/main/java/com/tabpdf/
                          → 용지 단위 조판(OfficeLayout: 문단·줄 간격·표 병합·테두리·쪽 넘김) → SheetDocument.
                          docx는 Word의 글꼴 치수(OfficeFonts: 폭·줄 높이·커닝, resources/…/office-fonts.bin)로 자간을 맞춰
                          Word와 같은 자리에서 줄·쪽이 끝나게 한다. 표는 tools/office-font-metrics.py가 Windows 글꼴에서 만든다.
-                         문단 간격 합치기·줄 격자·탭도 Word의 규칙대로. 조판을 바꾸면 LineFitTest·WordFitTest로 확인
+                         문단 간격 합치기·줄 격자·탭·한글과 영문 사이의 틈·쪽 끝의 규칙도 Word대로(기획서 5.7). 조판을 바꾸면 LineFitTest·WordFitTest로 확인
                          pptx: PptxReader(레이아웃·마스터 상속, 테마 색) → 슬라이드 모델(SlideModel) → SlideDocument
                          (도형·연결선·그림을 슬라이드 위치에 그림, 글상자·표는 OfficeLayout.box로 조판, TableStyles: 기본 표 스타일)
                          xlsx: XlsxReader(시트는 XmlPullParser로 흘려 읽음, 스타일·테마 색) → Workbook → WorkbookDocument
