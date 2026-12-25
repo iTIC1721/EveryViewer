@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.SystemClock
@@ -24,6 +25,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -113,6 +115,7 @@ class SecurityTest {
         return Documents.open(context, Uri.fromFile(file), name, format)
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun zipBombIsRefusedWithoutRunningOutOfMemory() = runBlocking {
         // 190 MB unpacked from a few hundred KB, each part within the old 64 MB limit.
@@ -342,6 +345,7 @@ class SecurityTest {
         }
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun thumbnailsOfTallPagesStaySmallAndGoWithTheirTab() = runBlocking {
         val file = File(dir, "tall.pdf")
@@ -417,6 +421,7 @@ class SecurityTest {
         page(png(1, 1)).let { doc -> assertTrue(doc.search("그림설명").isEmpty()); doc.close() }
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun anImageIsDecodedFromTheBytesThatWereChecked() = runBlocking {
         // Its provider gives a 1×1 picture first and a 4000×4000 one after that. Read again to be

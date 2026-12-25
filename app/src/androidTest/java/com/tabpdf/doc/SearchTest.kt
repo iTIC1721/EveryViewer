@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.net.Uri
 import android.os.Build
 import android.os.ext.SdkExtensions
@@ -13,6 +14,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -93,6 +95,7 @@ class SearchTest {
     }
 
     /** Needs Android 15, or Android 12–14 with the PDF system update; finds nothing elsewhere. */
+    @Category(NeedsDevice::class)
     @Test
     fun pdfTextIsFoundWhereThePlatformCanReadIt() = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()

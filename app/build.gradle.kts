@@ -6,6 +6,18 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Jetpack Ink's native part for the JVM tests (testDebugUnitTest); there is one for Linux only.
+val linux = System.getProperty("os.name") == "Linux"
+val inkJvm: Configuration by configurations.creating { isTransitive = false }
+val inkForJvm = tasks.register<Sync>("inkForJvm") {
+    from({ inkJvm.map { zipTree(it) } }) {
+        include("linux-x86_64/libink.so")
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("ink-jvm"))
+}
+
 android {
     namespace = "com.tabpdf"
     compileSdk {
@@ -50,6 +62,32 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all { test ->
+                test.maxHeapSize = "2g"
+                test.maxParallelForks = providers.gradleProperty("jvmForks").getOrElse("4").toInt()
+                test.useJUnit {
+                    excludeCategories("com.tabpdf.NeedsDevice")
+                    if (!linux) excludeCategories("com.tabpdf.NeedsInk")
+                }
+                if (linux) {
+                    test.dependsOn(inkForJvm)
+                    test.systemProperty("java.library.path", inkForJvm.get().destinationDir.path)
+                }
+                test.systemProperty("robolectric.graphicsMode", "NATIVE")
+                // The test on a thread of its own beside the main one, as on a device.
+                test.systemProperty("robolectric.looperMode", "INSTRUMENTATION_TEST")
+                test.systemProperty("robolectric.enabledSdks", providers.gradleProperty("jvmSdk").getOrElse("35"))
+                test.testLogging { events("passed", "skipped", "failed") }
+            }
+        }
+    }
+    sourceSets.getByName("test") {
+        kotlin.srcDir("src/androidTest/java")
+        java.srcDir("src/androidTest/java")
     }
     // Measuring device of .delusional/html-fidelity, compiled into the test APK only when asked for.
     if (providers.gradleProperty("htmlBench").isPresent) {
@@ -96,6 +134,11 @@ dependencies {
     implementation(libs.androidx.ink.strokes)
     implementation(libs.androidx.ink.storage)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    inkJvm(libs.androidx.ink.nativeloader.jvm)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.runner)
+    testImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)

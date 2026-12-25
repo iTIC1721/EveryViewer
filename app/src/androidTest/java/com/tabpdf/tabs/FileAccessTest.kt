@@ -1,5 +1,6 @@
 package com.tabpdf.tabs
 
+import com.tabpdf.NeedsDevice
 import android.net.Uri
 import com.tabpdf.doc.FileFormat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -13,6 +14,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -26,6 +28,7 @@ class FileAccessTest {
     private val appContext = instrumentation.targetContext
     private val testContext = instrumentation.context
 
+    @Category(NeedsDevice::class)
     @Test
     fun fileWithoutPersistableGrantIsCopiedAndTheCopyRemovedOnRelease() = runBlocking {
         val uri = Uri.parse("content://${TestPdfProvider.AUTHORITY}/shared.pdf")
@@ -93,6 +96,7 @@ class FileAccessTest {
         assertNull(FileAccess.findSame(appContext, shared, listOf(lookAlike)))
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun fileSharedAgainFromAnotherAppIsKnown() = runBlocking {
         val uri = Uri.parse("content://${TestPdfProvider.AUTHORITY}/shared.pdf")

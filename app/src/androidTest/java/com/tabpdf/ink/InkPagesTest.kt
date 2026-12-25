@@ -1,5 +1,6 @@
 package com.tabpdf.ink
 
+import com.tabpdf.NeedsInk
 import androidx.ink.brush.InputToolType
 import androidx.ink.strokes.MutableStrokeInputBatch
 import androidx.ink.strokes.Stroke
@@ -7,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 
 /** A line drawn from one page on to the next ones is kept as its part on each page (기획서 5.8.3). */
@@ -31,6 +33,7 @@ class InkPagesTest {
         assertEquals(0..2, layout.pagesBetween(900f, 1600f))
     }
 
+    @Category(NeedsInk::class)
     @Test
     fun aLineOnOnePageStaysWhole() {
         val stroke = line(100f, 200f, 300f)
@@ -39,6 +42,7 @@ class InkPagesTest {
         assertSame(stroke, parts[0].second)
     }
 
+    @Category(NeedsInk::class)
     @Test
     fun aLineAcrossThreePagesIsCutAtTheirEdges() {
         // Starting on page 1 (top at 1020), going up into page 0 and down into page 2 (top at 1540).

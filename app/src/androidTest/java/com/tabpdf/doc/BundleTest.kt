@@ -87,8 +87,8 @@ class BundleTest {
         val bundle = BundleDocument.open(context, uri)
         bundle.awaitComplete()
         val pages = bundle.pageCount
-        val end = android.os.SystemClock.uptimeMillis() + 5_000
-        while (Bundles.read(uri).any { it.pages == null } && android.os.SystemClock.uptimeMillis() < end) Thread.sleep(20)
+        val end = System.nanoTime() + 5_000_000_000 // the JVM tests' SystemClock stands still
+        while (Bundles.read(uri).any { it.pages == null } && System.nanoTime() < end) Thread.sleep(20)
         bundle.close()
         File(dir, "first.txt").delete()
 

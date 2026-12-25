@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -7,6 +8,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -16,6 +18,7 @@ import java.io.File
  * Skipped when there is nothing to render. Run on its own so the app (and its files) stay:
  *   adb shell am instrument -w -e class com.tabpdf.doc.RenderDump io.github.itic1721.everyviewer.test/androidx.test.runner.AndroidJUnitRunner
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class RenderDump {
     @Test

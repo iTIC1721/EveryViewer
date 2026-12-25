@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.net.Uri
 import android.os.Build
 import android.os.ext.SdkExtensions
@@ -10,6 +11,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -17,6 +19,7 @@ import java.io.File
  * PDF links (기획서 5.7): links.pdf (612 × 792 pt) has a web link, a file: link and a link to y = 142
  * from the top of page 3, as boxes on page 1 at y 62–102, 212–252 and 512–552 from the top.
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class PdfLinkTest {
     @Test

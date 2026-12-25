@@ -10,6 +10,7 @@ room = "2.8.4"
 junit = "4.13.2"
 androidxTestRunner = "1.5.2"
 androidxTestExtJunit = "1.1.5"
+robolectric = "4.18.1"
 ksp = "2.3.10"
 juniversalchardet = "2.5.0"
 commonmark = "0.24.0"
@@ -46,11 +47,13 @@ androidsvg = { group = "com.caverock", name = "androidsvg-aar", version.ref = "a
 androidx-ink-authoring = { group = "androidx.ink", name = "ink-authoring", version.ref = "ink" }
 androidx-ink-brush = { group = "androidx.ink", name = "ink-brush", version.ref = "ink" }
 androidx-ink-geometry = { group = "androidx.ink", name = "ink-geometry", version.ref = "ink" }
+androidx-ink-nativeloader-jvm = { group = "androidx.ink", name = "ink-nativeloader-jvm", version.ref = "ink" }
 androidx-ink-rendering = { group = "androidx.ink", name = "ink-rendering", version.ref = "ink" }
 androidx-ink-strokes = { group = "androidx.ink", name = "ink-strokes", version.ref = "ink" }
 androidx-ink-storage = { group = "androidx.ink", name = "ink-storage", version.ref = "ink" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestExtJunit" }
 
 [plugins]

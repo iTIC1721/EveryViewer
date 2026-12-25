@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -15,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -42,6 +44,7 @@ class TocTest {
 
     private val pdfOutline = listOf("첫 장 1", "  1.1 절 2", "  1.2 절 3", "Second chapter 4")
 
+    @Category(NeedsDevice::class)
     @Test
     fun pdfBookmarksWithTheirPlaces() = runBlocking {
         val doc = PdfDocument.open(context, Uri.fromFile(asset("outline.pdf")))
@@ -56,6 +59,7 @@ class TocTest {
         plain.close()
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun lockedPdfBookmarksWithThePassword() = runBlocking {
         if (!PdfDocument.takesPasswords) return@runBlocking

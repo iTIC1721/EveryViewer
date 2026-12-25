@@ -1,14 +1,17 @@
 package com.tabpdf.ink
 
+import com.tabpdf.NeedsInk
 import android.graphics.RectF
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 
 /** Marked text becomes one straight highlighter stroke along each line (기획서 5.8.7). */
 @RunWith(AndroidJUnit4::class)
 class TextMarksTest {
+    @Category(NeedsInk::class)
     @Test
     fun oneStrokePerLineAsThickAsTheLine() {
         val yellow = Brushes.highlighterColors.first()

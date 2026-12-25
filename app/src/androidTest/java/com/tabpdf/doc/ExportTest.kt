@@ -1,5 +1,7 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
+import com.tabpdf.NeedsInk
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -26,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -82,6 +85,7 @@ class ExportTest {
         assertTrue("$what: nothing below", !isRed(bmp.getPixel(250, 340)))
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun pdfKeepsItsPagesAndGetsTheStrokesWhereTheyShow() = runBlocking {
         for (name in listOf("turned.pdf", "packed.pdf", "sample.pdf", "links.pdf")) {
@@ -106,6 +110,7 @@ class ExportTest {
         }
     }
 
+    @Category(NeedsDevice::class)
     @Test
     fun passwordPdfsComeOutWithoutItLimitedOnesKeepTheirLimits() = runBlocking {
         if (PdfDocument.takesPasswords) {
@@ -134,6 +139,7 @@ class ExportTest {
         }
     }
 
+    @Category(NeedsInk::class)
     @Test
     fun laidOutFormatsAreWrittenAsText() = runBlocking {
         val text = File(dir, "note.txt").apply { writeText((1..300).joinToString("\n") { "내보내기 시험 줄 $it" }) }
@@ -151,6 +157,7 @@ class ExportTest {
         doc.close()
     }
 
+    @Category(NeedsInk::class)
     @Test
     fun imagesBecomePictures() = runBlocking {
         val png = File(dir, "photo.png")
@@ -188,6 +195,7 @@ class ExportTest {
     }
 
     /** Text boxes come out where shown in every kind of export, as text other apps can find (기획서 5.9). */
+    @Category(NeedsDevice::class)
     @Test
     fun textBoxesComeOutAsTextWhereTheyShow() = runBlocking {
         val check = File(context.filesDir, "export-check").apply { deleteRecursively(); mkdirs() }

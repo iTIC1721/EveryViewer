@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class TabPdfApp : Application() {
+open class TabPdfApp : Application() {
     val database by lazy { AppDatabase.create(this) }
     val repository by lazy { SessionRepository(database.sessionDao()) }
     val inkDao by lazy { database.inkDao() }
