@@ -53,6 +53,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import androidx.annotation.VisibleForTesting
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONArray
@@ -133,7 +134,7 @@ class WebDocument private constructor(
         val view = light ?: return@launch
         var info: Info? = null
         try {
-            withTimeout(LOAD_TIMEOUT_MS) {
+            withTimeout(LOAD_TIMEOUT_MS * patience) {
                 while (!finished.isCompleted) {
                     val h = min(runCatching { view.evaluate(HEIGHT_JS).toFloat() }.getOrDefault(0f), MAX_HEIGHT)
                     if (h >= (tops.size) * PAGE_HEIGHT) {
@@ -162,7 +163,7 @@ class WebDocument private constructor(
     private val content = scope.async {
         completion.join()
         val view = light ?: throw IOException("Closed")
-        withTimeout(CONTENT_TIMEOUT_MS) { readContent(view) }
+        withTimeout(CONTENT_TIMEOUT_MS * patience) { readContent(view) }
     }
 
     private suspend fun content(): Content? = try {
@@ -470,7 +471,7 @@ class WebDocument private constructor(
         val dead: Boolean get() = destroyed || life.gone
 
         /** Runs [js] in the page and returns its result, a string. Throws if the page doesn't answer in a while (a script that never ends). */
-        suspend fun evaluate(js: String): String = withTimeoutOrNull(EVALUATE_TIMEOUT_MS) {
+        suspend fun evaluate(js: String): String = withTimeoutOrNull(EVALUATE_TIMEOUT_MS * patience) {
             withContext(Dispatchers.Main) {
                 if (dead) throw IOException("Closed")
                 suspendCancellableCoroutine { cont ->
@@ -516,6 +517,13 @@ class WebDocument private constructor(
 
         private const val HEAD_BYTES = 256 * 1024
 
+        /**
+         * The time limits on a page are this many times longer: raised by tests on an emulator without
+         * hardware acceleration, where a page's process takes longer than them to start. Always 1 in the app.
+         */
+        @VisibleForTesting
+        internal var patience = 1L
+
         private const val LOAD_TIMEOUT_MS = 20_000L
         private const val SETTLE_TIMEOUT_MS = 5_000L
         private const val TEXT_SLICE_MS = 40
@@ -549,7 +557,7 @@ class WebDocument private constructor(
             try {
                 // Shown early only once a first page has loaded and something of it is drawn (some
                 // pages show nothing until their scripts have run: those are shown when loaded).
-                val early = withTimeout(LOAD_TIMEOUT_MS) {
+                val early = withTimeout(LOAD_TIMEOUT_MS * patience) {
                     var h = 0f
                     while (!finished.isCompleted) {
                         h = runCatching { loaded.evaluate(HEIGHT_JS).toFloat() }.getOrDefault(0f)
@@ -687,7 +695,7 @@ class WebDocument private constructor(
 
         /** Waits (a while at most) until drawing the view shows the page as it is now. */
         private suspend fun visualState(loaded: Loaded) {
-            withTimeoutOrNull(VISUAL_STATE_TIMEOUT_MS) {
+            withTimeoutOrNull(VISUAL_STATE_TIMEOUT_MS * patience) {
                 withContext(Dispatchers.Main) {
                     suspendCancellableCoroutine<Unit> { cont ->
                         loaded.view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
@@ -703,10 +711,10 @@ class WebDocument private constructor(
         /** Waits for the page to load and settle, then holds it as it is. Throws if it doesn't load. */
         private suspend fun settle(loaded: Loaded, finished: CompletableDeferred<Unit>) {
             try {
-                withTimeout(LOAD_TIMEOUT_MS) { finished.await() }
+                withTimeout(LOAD_TIMEOUT_MS * patience) { finished.await() }
                 // Fonts, then until the page stops changing (scripts building it), at most a while.
                 loaded.evaluate(SETTLE_JS)
-                withTimeout(SETTLE_TIMEOUT_MS) {
+                withTimeout(SETTLE_TIMEOUT_MS * patience) {
                     while (loaded.evaluate("window.__evSettled ? 'y' : ''") != "y") delay(SETTLE_POLL_MS)
                 }
                 // Held as it is now: no more timers, animations or playing media.

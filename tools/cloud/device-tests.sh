@@ -15,12 +15,6 @@ $ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest
 
 if [ $# -gt 0 ]; then what="-e class $(IFS=,; echo "$*")"
 else what="-e annotation org.junit.experimental.categories.Category"; fi
-# The WebView's very first start after the emulator's takes longer than the app waits for a page: once before the tests.
-if [ -z "$($ADB shell getprop debug.webview_started | tr -d '\r')" ]; then
-  $ADB shell am instrument -w -e patience 10 -e timeout_msec 600000 -e class com.tabpdf.doc.WebHtmlTest#scriptsBuildThePage \
-    io.github.itic1721.everyviewer.test/androidx.test.runner.AndroidJUnitRunner > /dev/null
-  $ADB shell setprop debug.webview_started 1
-fi
 # A test that never ends (waitForIdleSync on a screen that never rests) fails after ten minutes.
 $ADB shell am instrument -w -e patience 10 -e timeout_msec 600000 $what \
   io.github.itic1721.everyviewer.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/device-tests.txt

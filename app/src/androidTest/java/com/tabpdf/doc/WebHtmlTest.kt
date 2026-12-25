@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.tabpdf.doc.html.WebDocument
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -29,8 +30,14 @@ class WebHtmlTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val dir = File(context.cacheDir, "web-html-test").apply { mkdirs() }
 
+    @Before
+    fun setUp() {
+        WebDocument.patience = patience(1)
+    }
+
     @After
     fun cleanUp() {
+        WebDocument.patience = 1
         dir.deleteRecursively()
     }
 
