@@ -201,6 +201,9 @@ class InkInputTest {
         for (step in 0..12) {
             val y = 0.45f + step * 0.005f
             holdAndDrag(0.08f, y, 0.2f, y + 0.08f)
+            // A drawn line may take a while to come: none yet doesn't mean that the hold landed.
+            val drawn = SystemClock.uptimeMillis() + patience(1_500)
+            while (strokeCount() == 0 && SystemClock.uptimeMillis() < drawn) Thread.sleep(50)
             if (strokeCount() == 0) {
                 landed = true
                 break

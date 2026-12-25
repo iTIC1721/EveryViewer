@@ -314,6 +314,9 @@ class InkKeptTest {
         // Between two lines a hold just draws: a little lower until it lands on one.
         for (step in 0..12) {
             pen(0.08f, 0.45f + step * 0.005f, 0.2f, 0.53f + step * 0.005f, holdMs = 600)
+            // A drawn line may take a while to come: none yet doesn't mean that the hold landed.
+            val drawn = SystemClock.uptimeMillis() + patience(1_500)
+            while (count() == 0 && SystemClock.uptimeMillis() < drawn) Thread.sleep(50)
             if (count() == 0) break
             onMain { vm.undoInk() }
             settle()

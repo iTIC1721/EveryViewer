@@ -1,9 +1,9 @@
 package com.tabpdf.doc
 
 import com.tabpdf.NeedsDevice
+import com.tabpdf.millis
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.SystemClock
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -133,14 +133,14 @@ class SecurityTest {
     fun deeplyNestedXmlIsRefusedQuickly() = runBlocking {
         val depth = 200_000
         val deep = body("<w:p>" + "<w:hyperlink>".repeat(depth) + "<w:r><w:t>x</w:t></w:r>" + "</w:hyperlink>".repeat(depth) + "</w:p>")
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         try {
             openFile("deep.docx", docx(mapOf("word/document.xml" to deep)), FileFormat.Docx).close()
             fail("opened")
         } catch (e: Exception) {
             // An exception, not a StackOverflowError, and long before it would have come.
         }
-        assertTrue(SystemClock.elapsedRealtime() - started < 5_000)
+        assertTrue(millis() - started < 5_000)
         // Nesting real documents use still opens.
         val ok = body("<w:p>" + "<w:hyperlink>".repeat(50) + "<w:r><w:t>x</w:t></w:r>" + "</w:hyperlink>".repeat(50) + "</w:p>")
         openFile("ok.docx", docx(mapOf("word/document.xml" to ok)), FileFormat.Docx).close()
@@ -170,9 +170,9 @@ class SecurityTest {
             "<hyperlinks>" + "<hyperlink ref=\"A1:ALL1000\" r:id=\"rId1\"/>".repeat(100_000) + "</hyperlinks>"
         val rels = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" +
             "<Relationship Id=\"rId1\" Type=\"h\" Target=\"https://example.com/\" TargetMode=\"External\"/></Relationships>"
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         openFile("links.xlsx", xlsx(rows, tail = tail, sheetRels = rels), FileFormat.Xlsx).close()
-        assertTrue(SystemClock.elapsedRealtime() - started < 10_000)
+        assertTrue(millis() - started < 10_000)
     }
 
     @Test
@@ -367,9 +367,9 @@ class SecurityTest {
     fun longDescendantSelectorsMatchQuickly() = runBlocking {
         // Each descendant combinator tried every chain of ancestors: C(59, 12) ≈ 2×10¹² steps here.
         val html = "<style>x" + " div".repeat(12) + " p { color: red }</style>" + "<div>".repeat(60) + "<p>글</p>" + "</div>".repeat(60)
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         HtmlDocument.render(html).close()
-        assertTrue(SystemClock.elapsedRealtime() - started < 5_000)
+        assertTrue(millis() - started < 5_000)
     }
 
     @Test
@@ -382,7 +382,7 @@ class SecurityTest {
         val at = out.size()
         write("1 0 obj\n<</Type/XRef/Size 2/W[0 0 0]/Index[$index]/Length 0>>\nstream\n\nendstream\nendobj\nstartxref\n$at\n%%EOF\n")
         val file = File(dir, "rows.pdf").apply { writeBytes(out.toByteArray()) }
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         java.io.RandomAccessFile(file, "r").use { raf ->
             try {
                 PdfFile(raf)
@@ -391,7 +391,7 @@ class SecurityTest {
                 // Refused.
             }
         }
-        assertTrue(SystemClock.elapsedRealtime() - started < 5_000)
+        assertTrue(millis() - started < 5_000)
     }
 
     /** A 1×1 WBMP: a format Android decodes, but not one the app shows. */
@@ -446,7 +446,7 @@ class SecurityTest {
         val entities = (1..10).joinToString("") { i -> "<!ENTITY e$i \"" + "&e${i - 1};".repeat(10) + "\">" }
         val xml = "<!DOCTYPE w:document [<!ENTITY e0 \"하하하하하하하하하하\">$entities]>" +
             body("<w:p><w:r><w:t>&e10;</w:t></w:r></w:p>")
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         try {
             openFile("laughs.docx", docx(mapOf("word/document.xml" to xml)), FileFormat.Docx).close()
             fail("opened")
@@ -454,12 +454,12 @@ class SecurityTest {
             // Refused for the reference, not after running out of memory expanding it.
             assertFalse((e as? DocumentOpenException)?.reason == DocumentOpenException.Reason.TooLarge)
         }
-        assertTrue(SystemClock.elapsedRealtime() - started < 5_000)
+        assertTrue(millis() - started < 5_000)
     }
 
     @Test
     fun sizesThatAreNoNumbersOrHugeOpenQuickly() = runBlocking {
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         val cases = listOf(
             "<w:p><w:r><w:rPr><w:sz w:val=\"Infinity\"/></w:rPr><w:t>x</w:t></w:r></w:p>" +
                 "<w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"NaN\" w:bottom=\"NaN\" w:left=\"NaN\" w:right=\"Infinity\"/></w:sectPr>",
@@ -475,15 +475,15 @@ class SecurityTest {
         }
         val sheet = xlsx("<row r=\"1\" ht=\"NaN\" customHeight=\"1\"><c r=\"A1\"><v>1</v></c></row>")
         openFile("sizes.xlsx", sheet, FileFormat.Xlsx).close()
-        assertTrue(SystemClock.elapsedRealtime() - started < 10_000)
+        assertTrue(millis() - started < 10_000)
     }
 
     @Test
     fun longNumbersInStylesAreReadQuickly() = runBlocking {
         // A run of digits made the length pattern try every way to split it: for ever, at this length.
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         HtmlDocument.render("<p style=\"width: ${"1".repeat(200_000)}x!; margin-left: 1e99px\">글</p>").close()
-        assertTrue(SystemClock.elapsedRealtime() - started < 5_000)
+        assertTrue(millis() - started < 5_000)
     }
 
     @Test

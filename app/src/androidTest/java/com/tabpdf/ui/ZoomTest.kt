@@ -76,13 +76,13 @@ class ZoomTest {
 
     private fun zoom() = onMain { vm.viewerState(vm.state.value!!.currentTabId!!).zoom }
 
-    private fun send(down: Long, action: Int, xs: FloatArray, y: Float) {
+    private fun send(down: Long, action: Int, xs: FloatArray, y: Float, wait: Boolean = true) {
         val properties = Array(xs.size) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }
         val coords = Array(xs.size) { i ->
             MotionEvent.PointerCoords().apply { x = xs[i] * width; this.y = y * height; pressure = 0.6f; size = 0.05f }
         }
         val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, xs.size, properties, coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
-        instrumentation.uiAutomation.injectInputEvent(event, true)
+        instrumentation.uiAutomation.injectInputEvent(event, wait)
         event.recycle()
     }
 
@@ -103,10 +103,11 @@ class ZoomTest {
     }
 
     private fun doubleTap() {
+        // Not waiting for each event to be handled: on a slow emulator the second tap would come too late.
         repeat(2) {
             val down = SystemClock.uptimeMillis()
-            send(down, MotionEvent.ACTION_DOWN, floatArrayOf(0.5f), 0.6f)
-            send(down, MotionEvent.ACTION_UP, floatArrayOf(0.5f), 0.6f)
+            send(down, MotionEvent.ACTION_DOWN, floatArrayOf(0.5f), 0.6f, wait = false)
+            send(down, MotionEvent.ACTION_UP, floatArrayOf(0.5f), 0.6f, wait = false)
             Thread.sleep(60)
         }
         instrumentation.waitForIdleSync()

@@ -1,7 +1,6 @@
 package com.tabpdf.doc
 
 import com.tabpdf.NeedsDevice
-import com.tabpdf.NeedsInk
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
@@ -139,7 +138,7 @@ class ExportTest {
         }
     }
 
-    @Category(NeedsInk::class)
+    @Category(NeedsDevice::class)
     @Test
     fun laidOutFormatsAreWrittenAsText() = runBlocking {
         val text = File(dir, "note.txt").apply { writeText((1..300).joinToString("\n") { "내보내기 시험 줄 $it" }) }
@@ -157,7 +156,7 @@ class ExportTest {
         doc.close()
     }
 
-    @Category(NeedsInk::class)
+    @Category(NeedsDevice::class)
     @Test
     fun imagesBecomePictures() = runBlocking {
         val png = File(dir, "photo.png")

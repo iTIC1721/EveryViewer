@@ -1,8 +1,8 @@
 package com.tabpdf.doc
 
+import com.tabpdf.millis
 import android.graphics.PointF
 import android.net.Uri
-import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -117,12 +117,12 @@ class LargeTextTest {
         val line = "로그 2026-10-25 12:00:00 INFO 큰 텍스트 파일 한 줄입니다 0123456789\n".toByteArray()
         val f = File(dir, "big.log")
         f.outputStream().buffered().use { out -> repeat(40 * 1024 * 1024 / line.size) { out.write(line) } }
-        val started = SystemClock.elapsedRealtime()
+        val started = millis()
         val doc = StreamedTextDocument.open(context, Uri.fromFile(f), prose = false, notice = null)
-        val firstPage = SystemClock.elapsedRealtime() - started
+        val firstPage = millis() - started
         assertNotNull(doc.renderPage(0, 400))
         doc.awaitComplete()
-        val all = SystemClock.elapsedRealtime() - started
+        val all = millis() - started
         android.util.Log.i("LargeTextTest", "40 MB: first page ${firstPage} ms, all ${all} ms, ${doc.pageCount} pages")
         assertTrue("first page took $firstPage ms", firstPage < 1000)
         assertNotNull(doc.renderPage(doc.pageCount - 1, 400))
