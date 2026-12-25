@@ -1,5 +1,7 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
+import com.tabpdf.patience
 import android.graphics.Color
 import android.graphics.PointF
 import android.net.Uri
@@ -9,24 +11,33 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.tabpdf.doc.html.WebDocument
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 import kotlin.math.abs
 
 /** HTML laid out and drawn by the WebView (기획서 5.7): layout as a browser's, text, links, and nothing let out. */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class WebHtmlTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val dir = File(context.cacheDir, "web-html-test").apply { mkdirs() }
 
+    @Before
+    fun setUp() {
+        WebDocument.patience = patience(1)
+    }
+
     @After
     fun cleanUp() {
+        WebDocument.patience = 1
         dir.deleteRecursively()
     }
 
@@ -223,7 +234,7 @@ class WebHtmlTest {
             true
         }
         assertTrue(failed)
-        assertTrue(android.os.SystemClock.elapsedRealtime() - started < 30_000)
+        assertTrue(android.os.SystemClock.elapsedRealtime() - started < patience(30_000))
         // The next page still opens, and the one open before is drawn again.
         val doc = open("<p>다음페이지</p>")
         assertNotNull(doc.at("다음페이지"))

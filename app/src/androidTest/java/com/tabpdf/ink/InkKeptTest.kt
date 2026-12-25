@@ -1,5 +1,7 @@
 package com.tabpdf.ink
 
+import com.tabpdf.NeedsDevice
+import com.tabpdf.patience
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
@@ -25,6 +27,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -33,6 +36,7 @@ import java.io.File
  * editing a bundle with a file that can't be opened, choosing a missing file again, going to another
  * tab while typing. Starts from an empty app: tabs, ink, files and settings are wiped.
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class InkKeptTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -46,7 +50,7 @@ class InkKeptTest {
     @Before
     fun setUp() {
         runBlocking {
-            Thread.sleep(300) // let the previous test's queued writes land first
+            Thread.sleep(patience(300)) // let the previous test's queued writes land first
             app.repository.saveStructure(SessionState.Empty, emptyMap())
             app.inkDao.deleteOrphans()
         }
@@ -76,7 +80,7 @@ class InkKeptTest {
     }
 
     private fun waitUntil(what: String, condition: () -> Boolean) {
-        val end = SystemClock.uptimeMillis() + 10_000
+        val end = SystemClock.uptimeMillis() + patience(10_000)
         while (!onMain(condition)) {
             if (SystemClock.uptimeMillis() > end) throw AssertionError("Timed out waiting until $what")
             Thread.sleep(50)
@@ -85,7 +89,7 @@ class InkKeptTest {
 
     /** [waitUntil] for what is asked from the test's own thread. */
     private fun poll(what: String, condition: () -> Boolean) {
-        val end = SystemClock.uptimeMillis() + 5_000
+        val end = SystemClock.uptimeMillis() + patience(5_000)
         while (!condition()) {
             if (SystemClock.uptimeMillis() > end) throw AssertionError("Timed out waiting until $what")
             Thread.sleep(50)
@@ -110,7 +114,7 @@ class InkKeptTest {
 
     private fun settle() {
         instrumentation.waitForIdleSync()
-        Thread.sleep(300)
+        Thread.sleep(patience(300))
         instrumentation.waitForIdleSync()
     }
 
@@ -147,7 +151,7 @@ class InkKeptTest {
 
     /** What is saved of tab [id]'s bookmarks, once it is [expected]. */
     private fun assertBookmarksSaved(message: String, expected: List<Int>, id: String) {
-        val end = SystemClock.uptimeMillis() + 5_000
+        val end = SystemClock.uptimeMillis() + patience(5_000)
         var saved: List<Int>
         do {
             Thread.sleep(100)
@@ -310,6 +314,9 @@ class InkKeptTest {
         // Between two lines a hold just draws: a little lower until it lands on one.
         for (step in 0..12) {
             pen(0.08f, 0.45f + step * 0.005f, 0.2f, 0.53f + step * 0.005f, holdMs = 600)
+            // A drawn line may take a while to come: none yet doesn't mean that the hold landed.
+            val drawn = SystemClock.uptimeMillis() + patience(1_500)
+            while (count() == 0 && SystemClock.uptimeMillis() < drawn) Thread.sleep(50)
             if (count() == 0) break
             onMain { vm.undoInk() }
             settle()

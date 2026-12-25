@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
@@ -14,6 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -22,6 +24,7 @@ import java.io.File
  * Pictures decoded in the isolated render process (Pictures): the same size and pixels as decoding in
  * the app, for every format the app shows, at a reduced size too, and nothing for other formats.
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class PicturesTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext

@@ -24,6 +24,7 @@ Git 작업(브랜치, 커밋, 머지, 태그) 전에는 반드시 `git-workflow`
 ```powershell
 .\gradlew.bat assembleDebug                 # 디버그 APK 빌드
 .\gradlew.bat installDebug                  # 연결된 기기/에뮬레이터에 설치
+.\gradlew.bat testDebugUnitTest             # JVM 테스트 (계측 테스트 가운데 기기 없이 도는 것, 1분쯤)
 .\gradlew.bat connectedDebugAndroidTest     # 계측 테스트 (기기/에뮬레이터 필요)
 ```
 
@@ -33,6 +34,15 @@ Git 작업(브랜치, 커밋, 머지, 태그) 전에는 반드시 `git-workflow`
 - 릴리스 서명: 프로젝트 루트의 `keystore.properties`(커밋하지 않음, 양식은 `keystore.properties.example`)가 있으면 그 키로 서명한다. 키 파일은 저장소 밖(`%USERPROFILE%\keys\everyviewer.jks`)에 두고 백업한다 — 키가 바뀌면 사용자가 앱을 다시 설치해야 해서 탭·필기가 사라진다. 배포용 APK는 GitHub Releases에 올린다(`gh release create`, 사용자 확인 후; 1.0.0부터 정식 릴리스, 그 전은 사전 출시). 릴리스 노트 끝에 받은 사람이 확인할 수 있게 APK의 SHA-256(`(Get-FileHash <apk> -Algorithm SHA256).Hash`)과 서명 인증서의 SHA-256(`apksigner verify --print-certs <apk>`의 `certificate SHA-256 digest`, `apksigner`는 SDK `build-tools`에 있음)을 적는다. 인증서 지문은 키가 바뀌지 않는 한 매번 같아야 한다.
 - 시작 시간·용량은 릴리스 빌드로 잰다. `keystore.properties` 없이 디버그 키로 서명하려면:
   `.\gradlew.bat assembleRelease -Pandroid.injected.signing.store.file=$env:USERPROFILE\.android\debug.keystore -Pandroid.injected.signing.store.password=android -Pandroid.injected.signing.key.alias=androiddebugkey -Pandroid.injected.signing.key.password=android`
+
+## 클라우드 세션
+
+Claude 클라우드(Linux VM)에서 작업하거나 JVM 테스트를 고칠 때는 `cloud-dev` 스킬([.claude/skills/cloud-dev/SKILL.md](.claude/skills/cloud-dev/SKILL.md))을 읽는다. 릴리스 서명·태그와 Office 비교 자료 만들기는 PC에서만 한다.
+
+## 사용자와 일할 때
+
+- 답은 한국어로 한다.
+- 사용자가 실기기에서 본 것은 사실로 다룬다. 에뮬레이터에서 재현되지 않으면 그렇게 말하고 무엇이 다른지 묻는다.
 
 ## 에뮬레이터 테스트
 

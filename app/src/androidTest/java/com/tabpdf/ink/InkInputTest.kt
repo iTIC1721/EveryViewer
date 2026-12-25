@@ -1,5 +1,7 @@
 package com.tabpdf.ink
 
+import com.tabpdf.NeedsDevice
+import com.tabpdf.patience
 import android.content.Intent
 import android.os.SystemClock
 import android.view.InputDevice
@@ -19,6 +21,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -27,6 +30,7 @@ import java.io.File
  * the app: a pen draws, the held side button erases, a finger scrolls once a pen has been used,
  * and draws when set to. Starts from an empty app: tabs, ink, files and settings are wiped.
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class InkInputTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -41,7 +45,7 @@ class InkInputTest {
     fun setUp() {
         // The app's database stays open across tests in this process, so it is emptied, not deleted.
         kotlinx.coroutines.runBlocking {
-            Thread.sleep(300) // let the previous test's queued writes land first
+            Thread.sleep(patience(300)) // let the previous test's queued writes land first
             app.repository.saveStructure(com.tabpdf.tabs.SessionState.Empty, emptyMap())
             app.inkDao.deleteOrphans()
         }
@@ -79,7 +83,7 @@ class InkInputTest {
     }
 
     private fun waitUntil(what: String, condition: () -> Boolean) {
-        val end = SystemClock.uptimeMillis() + 5_000
+        val end = SystemClock.uptimeMillis() + patience(5_000)
         while (!condition()) {
             if (SystemClock.uptimeMillis() > end) throw AssertionError("Timed out waiting until $what")
             Thread.sleep(50)
@@ -93,13 +97,13 @@ class InkInputTest {
     /** Lets the viewer pick up a changed setting (it reaches the input handler on the next frame). */
     private fun settle() {
         instrumentation.waitForIdleSync()
-        Thread.sleep(200)
+        Thread.sleep(patience(200))
         instrumentation.waitForIdleSync()
     }
 
     /** The tab has [expected] strokes, given a moment: a busy device may take longer than [drag] waits. */
     private fun assertStrokes(message: String, expected: Int) {
-        val end = SystemClock.uptimeMillis() + 3_000
+        val end = SystemClock.uptimeMillis() + patience(3_000)
         while (strokeCount() != expected && SystemClock.uptimeMillis() < end) Thread.sleep(50)
         assertEquals(message, expected, strokeCount())
     }
@@ -131,7 +135,7 @@ class InkInputTest {
         }
         send(MotionEvent.ACTION_UP, 1f)
         instrumentation.waitForIdleSync()
-        Thread.sleep(300) // finished strokes reach the page a frame or two later
+        Thread.sleep(patience(300)) // finished strokes reach the page a frame or two later
         instrumentation.waitForIdleSync()
     }
 
@@ -183,7 +187,7 @@ class InkInputTest {
         }
         send(MotionEvent.ACTION_UP, x1, y1)
         instrumentation.waitForIdleSync()
-        Thread.sleep(300)
+        Thread.sleep(patience(300))
         instrumentation.waitForIdleSync()
     }
 
@@ -197,6 +201,9 @@ class InkInputTest {
         for (step in 0..12) {
             val y = 0.45f + step * 0.005f
             holdAndDrag(0.08f, y, 0.2f, y + 0.08f)
+            // A drawn line may take a while to come: none yet doesn't mean that the hold landed.
+            val drawn = SystemClock.uptimeMillis() + patience(1_500)
+            while (strokeCount() == 0 && SystemClock.uptimeMillis() < drawn) Thread.sleep(50)
             if (strokeCount() == 0) {
                 landed = true
                 break
@@ -209,7 +216,7 @@ class InkInputTest {
 
         // A tap elsewhere marks it, and draws no dot.
         drag(0.6f, 0.85f, 0.6f, 0.85f, MotionEvent.TOOL_TYPE_STYLUS)
-        val end = SystemClock.uptimeMillis() + 3_000
+        val end = SystemClock.uptimeMillis() + patience(3_000)
         while (strokeCount() < 2 && SystemClock.uptimeMillis() < end) Thread.sleep(50)
         val marks = onMain { vm.ink.strokes(tabId).value }
         assertTrue("one stroke per marked line: ${marks.size}", marks.size >= 2)
@@ -282,7 +289,7 @@ class InkInputTest {
         if (!leave) return
         send(MotionEvent.ACTION_HOVER_EXIT, buttons.lastOrNull() ?: 0)
         instrumentation.waitForIdleSync()
-        Thread.sleep(200)
+        Thread.sleep(patience(200))
     }
 
     @Test
@@ -335,7 +342,7 @@ class InkInputTest {
         send(MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), 2, 1f)
         send(MotionEvent.ACTION_UP, 1, 1f)
         instrumentation.waitForIdleSync()
-        Thread.sleep(300)
+        Thread.sleep(patience(300))
         instrumentation.waitForIdleSync()
     }
 

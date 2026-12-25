@@ -8,9 +8,10 @@ description: EveryViewer(옛 가칭 TabPDF) 저장소의 Git 관리 규약(브�
 원격 저장소: `origin` = https://github.com/iTIC1721/EveryViewer (공개). 커밋·태그·릴리스 노트를 누구나 볼 수 있다.
 
 - 올리는 것은 `main`과 버전 태그다. 머지 뒤 `git push origin main`, 태그를 붙이면 `git push origin <태그>`.
-- 작업 브랜치는 사용자가 원할 때만 올린다.
+- 작업 브랜치는 PC에서는 사용자가 원할 때만 올린다. 클라우드 세션에서는 VM이 회수되면 커밋이 사라지므로 커밋할 때마다 올린다(누구나 볼 수 있다).
 - 강제 푸시(`--force`, `--force-with-lease`)와 원격 브랜치·태그 삭제는 하지 않는다.
 - 작업 시작 전 `git fetch`로 원격에 로컬에 없는 커밋이 있는지 본다. 있으면 사용자에게 알리고 `main`을 맞춘 뒤 브랜치를 만든다.
+- 이 PC의 Word·PowerPoint로 만든 파일에는 만든 사람 이름이 들어간다. 지우고 커밋한다(`tools/word-fit.py`가 하는 것처럼).
 - 사용자 견본 문서, 서명 파일 등 3장의 커밋 금지 파일은 원격에도 올라가므로 특히 주의한다.
 
 ## 1. 브랜치 전략
@@ -79,7 +80,7 @@ git commit -F <메시지파일 경로>
 
 ## 3. 머지 절차
 
-1. 작업 브랜치에서 빌드 통과 확인. 코드가 바뀌었으면 전체 계측 테스트를 Android 11·15 에뮬레이터에서 돌린다 (`emulator-test` 스킬).
+1. 작업 브랜치에서 빌드 통과 확인. 코드가 바뀌었으면 전체 계측 테스트를 Android 11·15 에뮬레이터에서 돌린다 (`emulator-test` 스킬). 클라우드 세션에서는 JVM 테스트와 VM 안 에뮬레이터로 나눠 돌린다 (`cloud-dev` 스킬).
 2. **사용자에게 머지해도 되는지 확인을 받는다.** (Claude는 확인 없이 main에 머지하지 않는다.)
 3. `git switch main` → `git merge --no-ff feature/<주제>`
    - `--no-ff`로 머지 커밋을 남겨 기능 단위 이력이 보이게 한다.

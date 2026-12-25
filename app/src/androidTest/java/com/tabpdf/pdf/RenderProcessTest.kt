@@ -1,5 +1,6 @@
 package com.tabpdf.pdf
 
+import com.tabpdf.NeedsDevice
 import android.graphics.Color
 import android.graphics.Paint
 import android.net.Uri
@@ -15,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -22,6 +24,7 @@ import java.io.File
  * PDF pages drawn in the isolated render process (RenderService): the same pixels as drawing in the
  * app, pages still drawn after that process ends, and what it costs (logged as "RenderMeasure").
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class RenderProcessTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()

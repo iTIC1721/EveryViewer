@@ -1,9 +1,10 @@
 package com.tabpdf.ink
 
-import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tabpdf.TabPdfApp
+import com.tabpdf.millis
+import com.tabpdf.patience
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,13 +44,13 @@ class BookmarkTest {
 
     /** What is saved, once the write queue has caught up with [expected]. */
     private fun assertSaved(expected: List<Pair<Int, String?>>) {
-        val end = SystemClock.uptimeMillis() + 3_000
+        val end = millis() + patience(3_000)
         var saved: List<Pair<Int, String?>>
         do {
             saved = runBlocking { app.inkDao.bookmarksOf(tabId).map { it.page to it.name } }
             if (saved == expected) return
             Thread.sleep(50)
-        } while (SystemClock.uptimeMillis() < end)
+        } while (millis() < end)
         assertEquals(expected, saved)
     }
 
@@ -81,8 +82,8 @@ class BookmarkTest {
         // Loaded again, as at the next start.
         onMain { store = InkStore(app, scope) }
         onMain { store.bookmarks(tabId) }
-        val end = SystemClock.uptimeMillis() + 3_000
-        while (shown().isEmpty() && SystemClock.uptimeMillis() < end) Thread.sleep(50)
+        val end = millis() + patience(3_000)
+        while (shown().isEmpty() && millis() < end) Thread.sleep(50)
         assertEquals(listOf(2 to "3페이지"), shown())
 
         onMain { store.forget(listOf(tabId)) }

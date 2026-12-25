@@ -1,5 +1,6 @@
 package com.tabpdf.doc
 
+import com.tabpdf.NeedsDevice
 import android.graphics.Color
 import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -14,6 +15,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.experimental.categories.Category
 import org.junit.runner.RunWith
 import java.io.File
 
@@ -21,6 +23,7 @@ import java.io.File
  * Locked PDFs (기획서 5.5): locked.pdf (made with PyMuPDF, AES-256) has two A4 pages saying
  * "Locked page N secret text" and opens with the user password 1234.
  */
+@Category(NeedsDevice::class)
 @RunWith(AndroidJUnit4::class)
 class PdfPasswordTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
