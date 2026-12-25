@@ -35,6 +35,8 @@ tools/cloud/emulator.sh stop
 
 - KVM이 없어 에뮬레이터는 CPU 한 코어로 흉내 낸다. Android 11은 켜는 데 13분, 기기 테스트 61개에 26분쯤 걸린다. 빌드나 JVM 테스트와 겹치면 더 느려져 시간 제한에 걸린다. redroid는 커널에 binder가 없어 쓸 수 없다.
 - 기다리는 시간은 `patience` 인자로 늘린다(`device-tests.sh`가 10배로 준다). 기기 테스트에서 시간을 재거나 기다릴 때는 `patience(ms)`를 쓴다.
+- Android 15 이미지는 그대로 켜면 쓸 수 없어 `emulator.sh`가 두 가지를 고친다. 시스템 시간 제한을 20배로 늘리고(앱이 뜨는 중에 강제로 끝난다), WebView를 1바이트 고친 사본으로 덮는다(가속 없는 에뮬레이터가 `phaddd` 명령을 틀리게 계산해 WebView가 시작할 때마다 끝난다). 스크립트가 `WebView has changed`로 멈추면 이미지의 WebView가 바뀐 것이니 고칠 자리를 다시 찾는다.
+- 스크립트 없이 켠 에뮬레이터나 다른 이미지에서 HTML 테스트가 `Page process ended`로 모두 실패하면 앱보다 이 문제를 먼저 의심한다(`logcat`에 `signal 5`).
 - 에뮬레이터 이미지는 화면 그리기가 꺼진 채 나온다(`debug.hwui.drawing_enabled=0`). 그러면 필기 획이 끝나지 않아 필기 테스트가 모두 실패한다. `emulator.sh`가 켠다.
 - 끝나지 않는 테스트는 10분 뒤 실패로 끝난다(`device-tests.sh`).
 - 화면 확인은 `emulator-test` 스킬의 2~3장과 같다. 핀치, 펜 지연, S펜은 실기기로 확인한다.
