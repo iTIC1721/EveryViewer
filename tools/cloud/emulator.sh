@@ -7,6 +7,20 @@ export ANDROID_HOME=${ANDROID_HOME:-/opt/android-sdk}
 export ANDROID_AVD_HOME=$HOME/avd ANDROID_I_WANT_MY_TCG=yes
 ADB="$ANDROID_HOME/platform-tools/adb -s emulator-5554"
 
+# Up and staying up. The system process may die of a time limit right after the first start, and
+# sys.boot_completed stays 1 while it starts again: the same process has to answer twice, 20 s apart.
+settled() {
+  [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || return 1
+  local pid
+  pid=$($ADB shell pidof system_server 2>/dev/null) && [ -n "$pid" ] && answers || return 1
+  sleep 20
+  [ "$($ADB shell pidof system_server 2>/dev/null)" = "$pid" ] && answers
+}
+answers() {
+  $ADB shell "input keyevent KEYCODE_WAKEUP && svc power stayon true && pm path android" > /dev/null 2>&1 &&
+    $ADB shell am get-started-user-state 0 2>/dev/null | grep -q RUNNING_UNLOCKED
+}
+
 case "$1" in
   start)
     api=${2:?30 or 35}
@@ -15,16 +29,13 @@ case "$1" in
       create avd -n api$api -k "system-images;android-$api;aosp_atd;x86_64" -d pixel_4 > /dev/null
     setsid nohup $ANDROID_HOME/emulator/emulator -avd api$api -port 5554 -accel off -no-window -no-audio \
       -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics -cores 4 -memory 3072 > /tmp/emulator.log 2>&1 &
-    for i in $(seq 1 500); do
-      if [ "$($ADB shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
-        $ADB shell "input keyevent KEYCODE_WAKEUP; svc power stayon true"
-        echo "Android $($ADB shell getprop ro.build.version.release) is up after ${SECONDS}s"
-        exit 0
-      fi
+    until settled; do
+      if [ $SECONDS -gt 1500 ]; then echo "not up after ${SECONDS}s; see /tmp/emulator.log" >&2; exit 1; fi
       sleep 3
     done
-    echo "not up after ${SECONDS}s; see /tmp/emulator.log" >&2
-    exit 1 ;;
+    # ATD images come with drawing turned off: finished ink strokes, which wait for a frame, never arrive.
+    $ADB shell setprop debug.hwui.drawing_enabled 1
+    echo "Android $($ADB shell getprop ro.build.version.release) is up after ${SECONDS}s" ;;
   stop) $ADB emu kill ;;
   *) echo "usage: $0 start 30|35 | stop" >&2; exit 2 ;;
 esac

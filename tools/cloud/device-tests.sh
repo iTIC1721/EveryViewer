@@ -15,7 +15,8 @@ $ADB install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest
 
 if [ $# -gt 0 ]; then what="-e class $(IFS=,; echo "$*")"
 else what="-e annotation org.junit.experimental.categories.Category"; fi
-$ADB shell am instrument -w -e patience 10 $what \
+# A test that never ends (waitForIdleSync on a screen that never rests) fails after ten minutes.
+$ADB shell am instrument -w -e patience 10 -e timeout_msec 600000 $what \
   io.github.itic1721.everyviewer.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/device-tests.txt
 # `am instrument` ends with 0 whatever the tests did.
 grep -q '^OK (' /tmp/device-tests.txt
