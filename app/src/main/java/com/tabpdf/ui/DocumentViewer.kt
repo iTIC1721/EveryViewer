@@ -1090,8 +1090,17 @@ private fun DocumentPages(
             val last = selection.last()
             val startRect = first.second.rects.first()
             val endRect = last.second.rects.last()
-            val startTip = viewerPoint(first.first, startRect.left, startRect.bottom)
-            val endTip = viewerPoint(last.first, endRect.right, endRect.bottom)
+            // Derived, as the list lays out anew each time this is composed: reading its layout here
+            // directly would compose this again after every layout, without end.
+            val startTip by remember(document, selection, viewportWidth) {
+                derivedStateOf { viewerPoint(first.first, startRect.left, startRect.bottom) }
+            }
+            val startTop by remember(document, selection, viewportWidth) {
+                derivedStateOf { viewerPoint(first.first, startRect.left, startRect.top) }
+            }
+            val endTip by remember(document, selection, viewportWidth) {
+                derivedStateOf { viewerPoint(last.first, endRect.right, endRect.bottom) }
+            }
             /** Moves one end of the selection to the text under [tip] (a handle's point, under the line). */
             fun moveEnd(isStart: Boolean, tip: Offset, lift: Float) {
                 val end = selectionEndAt(tip - Offset(0f, lift)) ?: return
@@ -1106,7 +1115,7 @@ private fun DocumentPages(
                 SelectionHandle(tip, isStart = false, onBounds = { handleBounds["end"] = it }) { at -> moveEnd(false, at, lineHeight(endRect, last.first)) }
             } ?: handleBounds.remove("end")
             val topPx = with(density) { contentPadding.calculateTopPadding().toPx() }
-            val above = viewerPoint(first.first, startRect.left, startRect.top)?.y?.minus(with(density) { 64.dp.toPx() })
+            val above = startTop?.y?.minus(with(density) { 64.dp.toPx() })
             val below = endTip?.y?.plus(with(density) { 36.dp.toPx() })
             val toolbarY = when {
                 above != null && above >= topPx -> above
