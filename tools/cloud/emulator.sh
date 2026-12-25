@@ -27,7 +27,7 @@ answers() {
 patch_webview() {
   local apk=/product/app/webview/webview.apk copy=$ANDROID_AVD_HOME/webview-patched.apk on=/data/local/tmp/webview.apk
   if [ ! -f $copy ]; then
-    $ADB pull $apk $copy.tmp > /dev/null
+    $ADB pull -q $apk $copy.tmp
     python3 -I - $copy.tmp <<'P'
 import re, sys
 with open(sys.argv[1], 'r+b') as f:
@@ -40,7 +40,7 @@ with open(sys.argv[1], 'r+b') as f:
 P
     mv $copy.tmp $copy
   fi
-  $ADB push $copy $on > /dev/null
+  $ADB push -q $copy $on
   $ADB shell "chmod 644 $on && chcon u:object_r:system_file:s0 $on && touch -r $apk $on && mount -o bind $on $apk"
 }
 
