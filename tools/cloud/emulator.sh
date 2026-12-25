@@ -29,6 +29,13 @@ case "$1" in
       create avd -n api$api -k "system-images;android-$api;aosp_atd;x86_64" -d pixel_4 > /dev/null
     setsid nohup $ANDROID_HOME/emulator/emulator -avd api$api -port 5554 -accel off -no-window -no-audio \
       -no-boot-anim -gpu swiftshader_indirect -no-snapshot -no-metrics -cores 4 -memory 3072 > /tmp/emulator.log 2>&1 &
+    if [ $api -gt 30 ]; then
+      # Android's own time limits, made 20 times longer: it kills apps, ours too, that start this slowly.
+      # Read when the system starts, so set early and start it over.
+      until [ "$($ADB shell echo ok 2>/dev/null | tr -d '\r')" = ok ]; do sleep 1; done
+      $ADB root > /dev/null; sleep 3; $ADB wait-for-device
+      $ADB shell 'setprop ro.hw_timeout_multiplier 20; stop; sleep 2; setprop sys.boot_completed 0; start'
+    fi
     until settled; do
       if [ $SECONDS -gt 1500 ]; then echo "not up after ${SECONDS}s; see /tmp/emulator.log" >&2; exit 1; fi
       sleep 3
