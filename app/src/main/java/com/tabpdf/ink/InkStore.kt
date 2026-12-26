@@ -1,6 +1,7 @@
 package com.tabpdf.ink
 
 import com.tabpdf.TabPdfApp
+import com.tabpdf.data.InkDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -15,7 +16,12 @@ import kotlinx.coroutines.withContext
  * through the ordered write queue, with undo/redo per tab (kept in memory only, 기획서 6장).
  * Main thread only.
  */
-class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
+class InkStore(
+    private val app: TabPdfApp,
+    private val scope: CoroutineScope,
+    /** Where it is saved; tests hold its reads. */
+    private val inkDao: () -> InkDao = { app.inkDao },
+) {
     private class TabInk {
         val strokes = MutableStateFlow<List<InkStroke>>(emptyList())
         val texts = MutableStateFlow<List<InkText>>(emptyList())
@@ -25,6 +31,11 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         val redo = ArrayDeque<Edit>()
         /** Reading what was saved. */
         var loading: Job? = null
+        /**
+         * What was taken away while loading, by id: it may have been read before it was deleted.
+         * Null once loaded.
+         */
+        var gone: MutableSet<String>? = mutableSetOf()
     }
 
     private sealed interface Edit {
@@ -43,7 +54,7 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
     private val _history = MutableStateFlow(0)
     val history: StateFlow<Int> = _history.asStateFlow()
 
-    private val dao get() = app.inkDao
+    private val dao get() = inkDao()
 
     /** Tab [tabId]'s strokes, all pages, in drawing order. Starts loading them on first use. */
     fun strokes(tabId: String): StateFlow<List<InkStroke>> = tab(tabId).strokes.asStateFlow()
@@ -57,10 +68,16 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
     private fun tab(tabId: String): TabInk = tabs.getOrPut(tabId) {
         TabInk().also { ink ->
             ink.loading = scope.launch {
-                val (strokes, texts) = withContext(Dispatchers.Default) {
+                val (savedStrokes, savedTexts) = withContext(Dispatchers.Default) {
                     dao.strokesOf(tabId).map { it.toInkStroke() } to dao.textsOf(tabId).map { it.toInkText(defaultTextStyle) }
                 }
-                val marks = withContext(Dispatchers.Default) { dao.bookmarksOf(tabId).map { it.toBookmark() } }
+                val savedMarks = withContext(Dispatchers.Default) { dao.bookmarksOf(tabId).map { it.toBookmark() } }
+                // Taken away while loading: stays away. (Brought back since, it is among what is there now.)
+                val gone = ink.gone.orEmpty()
+                ink.gone = null
+                val strokes = savedStrokes.filterNot { it.id in gone }
+                val texts = savedTexts.filterNot { it.id in gone }
+                val marks = savedMarks.filterNot { it.id in gone }
                 // Put there while loading: kept, before a saved one on the same page.
                 val put = ink.bookmarks.value
                 ink.bookmarks.value = (put + marks.filter { m -> put.none { it.page == m.page } }).sortedBy { it.page }
@@ -106,7 +123,7 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         } else {
             record(ink, Edit.Erased(gone, gesture))
         }
-        delete(gone)
+        delete(ink, gone)
     }
 
     /**
@@ -124,7 +141,10 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         val list = ink.texts.value.filterNot { it.id == gone?.id || it.id == new?.id }
         ink.texts.value = if (new == null) list else (list + new).sortedBy { it.seq }
         if (new != null) app.enqueueWrite { dao.insertTexts(listOf(new.toEntity(tabId))) }
-        else if (gone != null) app.enqueueWrite { dao.deleteTexts(listOf(gone.id)) }
+        else if (gone != null) {
+            ink.gone?.add(gone.id)
+            app.enqueueWrite { dao.deleteTexts(listOf(gone.id)) }
+        }
     }
 
     fun canUndo(tabId: String) = tabs[tabId]?.undo?.isNotEmpty() == true
@@ -162,7 +182,7 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         } else {
             val ids = strokes.map { it.id }.toSet()
             ink.strokes.value = ink.strokes.value.filterNot { it.id in ids }
-            delete(strokes)
+            delete(ink, strokes)
         }
     }
 
@@ -231,6 +251,7 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
     fun removeBookmark(tabId: String, id: String) {
         val ink = tab(tabId)
         ink.bookmarks.value = ink.bookmarks.value.filterNot { it.id == id }
+        ink.gone?.add(id)
         app.enqueueWrite { dao.deleteBookmarks(listOf(id)) }
     }
 
@@ -257,8 +278,9 @@ class InkStore(private val app: TabPdfApp, private val scope: CoroutineScope) {
         app.enqueueWrite { dao.insert(strokes.map { it.toEntity(tabId) }) }
     }
 
-    private fun delete(strokes: List<InkStroke>) {
+    private fun delete(ink: TabInk, strokes: List<InkStroke>) {
         val ids = strokes.map { it.id }
+        ink.gone?.addAll(ids)
         app.enqueueWrite { dao.delete(ids) }
     }
 
