@@ -84,9 +84,16 @@ class InkLoadingTest {
 
     /**
      * [make]s something while the tab is loading, and does [change] once the load has read it but
-     * not shown it yet. [saved] are the ids saved, [shown] those shown; an older one, [OLD], is saved before.
+     * not shown it yet. [saved] are the ids saved, [shown] those shown; an older one, [OLD], is saved before
+     * and is shown in the end, unless it is [replaced].
      */
-    private fun whileLoading(saved: suspend () -> List<String>, shown: () -> List<String>, make: () -> Unit, change: () -> Unit) {
+    private fun whileLoading(
+        saved: suspend () -> List<String>,
+        shown: () -> List<String>,
+        make: () -> Unit,
+        replaced: Boolean = false,
+        change: () -> Unit,
+    ) {
         onStore { make() } // starts the load too
         val made = onStore { shown() }
         assertEquals("one was made", 1, made.size)
@@ -98,15 +105,17 @@ class InkLoadingTest {
         onStore { change() }
         mayGoOn.complete(Unit)
         wait { withContext(storeThread) { store.awaitLoaded(tabId) } }
-        assertEquals("what was saved before is shown now", 1, onStore { shown() }.count { it == OLD })
+        assertEquals("what was saved before is shown now", if (replaced) 0 else 1, onStore { shown() }.count { it == OLD })
     }
 
-    private fun bookmarkWhileLoading(change: (id: String) -> Unit) {
-        runBlocking { app.inkDao.insertBookmarks(listOf(Bookmark(OLD, 0, 0f, null, 0L).toEntity(tabId))) }
+    /** The older one is on [oldPage], the one put there while loading on page 3. */
+    private fun bookmarkWhileLoading(oldPage: Int = 0, replaced: Boolean = false, change: (id: String) -> Unit) {
+        runBlocking { app.inkDao.insertBookmarks(listOf(Bookmark(OLD, oldPage, 0f, null, 0L).toEntity(tabId))) }
         whileLoading(
             saved = { app.inkDao.bookmarksOf(tabId).map { it.id } },
             shown = { store.bookmarks(tabId).value.map { it.id } },
             make = { store.toggleBookmark(tabId, 3, 0.5f) },
+            replaced = replaced,
             change = { change(store.bookmarks(tabId).value.single().id) },
         )
     }
@@ -141,6 +150,15 @@ class InkLoadingTest {
     private fun text(id: String, seq: Long) = InkText(id, 0, seq, 100f, 100f, 0f, RichText.empty(CharStyle(DEFAULT_TEXT_SIZE, BLACK)))
 
     private fun bookmarks() = onStore { store.bookmarks(tabId).value.map { it.id } }
+
+    /** The ids of the bookmarks when the tab is opened again later. */
+    private fun bookmarksReopened(): List<String> {
+        written()
+        val later = InkStore(app, scope)
+        wait { withContext(storeThread) { later.awaitLoaded(tabId) } }
+        return onStore { later.bookmarks(tabId).value.map { it.id } }
+    }
+
     private fun strokes() = onStore { store.strokes(tabId).value.map { it.id } }
     private fun texts() = onStore { store.texts(tabId).value.map { it.id } }
 
@@ -154,6 +172,29 @@ class InkLoadingTest {
     fun aBookmarkNamedKeepsItsName() {
         bookmarkWhileLoading { store.renameBookmark(tabId, it, "name") }
         assertEquals(listOf(null, "name"), onStore { store.bookmarks(tabId).value.map { it.name } })
+    }
+
+    @Test
+    fun aBookmarkPutOnAPageWithOneReplacesIt() {
+        var put = ""
+        bookmarkWhileLoading(oldPage = 3, replaced = true) { put = it }
+        assertEquals(listOf(put), bookmarks())
+        assertEquals("opened again", listOf(put), bookmarksReopened())
+    }
+
+    @Test
+    fun aBookmarkPutOnAPageWithOneAndTakenAwayLeavesIt() {
+        bookmarkWhileLoading(oldPage = 3) { store.toggleBookmark(tabId, 3, 0.5f) }
+        assertEquals(listOf(OLD), bookmarks())
+        assertEquals("opened again", listOf(OLD), bookmarksReopened())
+    }
+
+    /** Two on a page, saved by an earlier version: not ours to choose between. */
+    @Test
+    fun bookmarksSavedOnTheSamePageBeforeAreKept() {
+        runBlocking { app.inkDao.insertBookmarks(listOf("a", "b").map { Bookmark("$tabId-$it", 5, 0f, it, 0L).toEntity(tabId) }) }
+        assertEquals(setOf("$tabId-a", "$tabId-b"), bookmarksReopened().toSet())
+        assertEquals("opened again", setOf("$tabId-a", "$tabId-b"), bookmarksReopened().toSet())
     }
 
     @Category(NeedsInk::class)

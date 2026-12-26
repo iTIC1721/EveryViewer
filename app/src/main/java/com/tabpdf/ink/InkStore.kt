@@ -78,9 +78,13 @@ class InkStore(
                 val strokes = savedStrokes.filterNot { it.id in gone }
                 val texts = savedTexts.filterNot { it.id in gone }
                 val marks = savedMarks.filterNot { it.id in gone }
-                // Put there while loading: kept, before a saved one on the same page.
+                // Put there while loading: kept, in place of a saved one on the same page.
                 val put = ink.bookmarks.value
-                ink.bookmarks.value = (put + marks.filter { m -> put.none { it.page == m.page } }).sortedBy { it.page }
+                val (replaced, kept) = marks.partition { m -> put.any { it.page == m.page } }
+                ink.bookmarks.value = (put + kept).sortedBy { it.page }
+                // The ones put there may have been read too: they stay saved.
+                val old = replaced.map { it.id }.filter { id -> put.none { it.id == id } }
+                if (old.isNotEmpty()) app.enqueueWrite { dao.deleteBookmarks(old) }
                 // Strokes drawn while loading come after the saved ones.
                 val drawn = ink.strokes.value
                 ink.strokes.value = strokes + drawn.filter { d -> strokes.none { it.id == d.id } }
