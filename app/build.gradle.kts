@@ -28,8 +28,8 @@ android {
         applicationId = "io.github.itic1721.everyviewer"
         minSdk = 26
         targetSdk = 37
-        versionCode = 24
-        versionName = "1.2.1"
+        versionCode = 25
+        versionName = "1.2.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
